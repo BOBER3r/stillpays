@@ -16,7 +16,7 @@ The customer pays, sees an error, and may pay again.
 
 Stillworks tells you in about half a minute whether your app has this problem. It installs the exact SDK version from your
 lockfile, sends a real testnet payment with it, and checks what that version can still read. Then it shows the lines in your
-code that use what failed, and can make the smallest upgrade that works.
+code that use what failed, and can upgrade the app to the oldest supported version, which needs the fewest changes.
 
 It is for anyone who maintains a JavaScript or TypeScript app on Stellar.
 
@@ -38,7 +38,7 @@ BROKEN  coffee-shop uses functions that fail on SDK 13.3.0
     src/pay.ts:22  let result = await server.getTransaction(hash);
     src/pay.ts:25  result = await server.getTransaction(hash);
 
-  Fix: upgrade to 16.4.1, the smallest version that passed every check
+  Fix: upgrade to 16.4.1. It passed every check
   Stillworks can change 1 line:
     package.json:9  "@stellar/stellar-sdk": "13.3.0" -> "@stellar/stellar-sdk": "^16.4.1"
 ```
@@ -56,11 +56,13 @@ Add `--fix` to apply the upgrade, or `--json` for scripts.
 
 | Answer | Meaning | Exit code |
 |---|---|---|
-| WORKS | Your code uses nothing that fails | 0 |
-| BROKEN | A line in your code uses something that always fails | 1 |
-| AT RISK | A line fails on some data, such as a new kind of transaction | 1 |
-| CHECK BY HAND | Stillworks cannot follow a line or a file that may be affected | 2 |
-| COULD NOT TEST | The network or the test itself did not finish | 2 |
+| WORKS | Stillworks found nothing in your code that fails | 0 |
+| BROKEN | A line uses something that fails every time | 1 |
+| AT RISK | A line fails as soon as the data holds something new. For lists of everyone's transactions, that is most of the time | 1 |
+| CHECK BY HAND | It depends on something that Stillworks cannot see. It says what | 2 |
+| COULD NOT TEST | The network did not respond, or it is not clear which SDK version you use | 2 |
+
+Below the answer it also names SDK functions that your code calls and that no check covers.
 
 To run it every week on GitHub, add this workflow:
 
@@ -74,6 +76,8 @@ jobs:
       - uses: BOBER3r/stillworks@main
 ```
 
+The job fails on BROKEN and AT RISK. Without a certain answer it only shows a warning, so a testnet outage does not turn it red.
+
 ## How it decides
 
 1. **Same test, two versions.** Every check runs on your SDK version and on the current one, against the same transactions.
@@ -82,13 +86,15 @@ jobs:
    transaction of each kind that 2026 added: payments to `W...` addresses (CAP-84), approvals by a delegate (CAP-71) and
    contracts that share code (CAP-85). So a result does not depend on what strangers did on testnet that minute.
 3. **Your code, by type.** It type-checks your source against the SDK version it tested, so `getTransaction` on some other
-   library's object is not a match. Lines it can only match by name are marked "check by hand".
-4. **The smallest upgrade.** `--fix` goes to 16.4.1, the oldest supported line, because it needs the fewest changes. It rewrites
+   library's object is not a match. When it cannot see the type, it goes by names that hardly any other library uses, and
+   marks the line "check by hand".
+4. **A small upgrade.** `--fix` goes to 16.4.1, the oldest supported line, because it needs the fewest changes. An app that is
+   already on 17 goes to the current version. It rewrites
    imports and names that moved, type-checks the result in memory, and lists what is left for you. It writes only files that
    are committed in Git, so you can always undo it.
 
-It never runs your app's code. The SDK comes from the npm registry only, with install scripts off, and does not see your
-environment variables.
+It reads your app's code and never runs it. The SDK comes from the npm registry only, with install scripts off, and does not
+see your environment variables.
 
 ## See it in a browser
 
@@ -131,9 +137,9 @@ The dates are from [Stellar's version list](https://developers.stellar.org/docs/
 
 I ran this version on 57 public Stellar projects on 24 December 2026:
 
-| Broken | At risk | Check by hand | Works |
-|---|---|---|---|
-| 11 | 20 | 7 | 19 |
+| Broken | At risk | Check by hand | Works | Could not test |
+|---|---|---|---|---|
+| 11 | 20 | 15 | 10 | 1 |
 
 I read the code behind all 11 broken ones. 10 are real. One is a false alarm: a fallback that never runs. I did not run those
 apps, and I do not name them here.
@@ -149,15 +155,16 @@ I also tried the fix on copies of three of them. Their own type checks then show
 | Approval by a delegate (CAP-71) | [`65f52ab6...`](https://stellar.expert/explorer/testnet/tx/65f52ab65889b8b5752d9f003ce1805e421b90d23a1102b08e7ff1bf57f89865) |
 | Contract that shares code (CAP-85) | [`c794831c...`](https://stellar.expert/explorer/testnet/tx/c794831cdd70920360de35311a2fbf1df1b52ffa6be499671b25730d702ab6c1) |
 
-Testnet is wiped from time to time, so these links can stop working. Every run makes new ones and prints a link to its payment.
+Testnet is wiped from time to time, so these links can stop working. Every run makes new ones, and prints a link to its payment if your SDK version could send one.
 
 ## Limits
 
 - Nothing is mocked in the tool. The unit tests use small made-up projects.
 - It tests the SDK, not your app. It can flag code that never runs, and it cannot see a call it has no type or name for.
 - It covers the JavaScript SDK only, and it tests on testnet only.
-- An app that uses the SDK only through another package, or through generated bindings that are not in the folder, can look
-  fine when it is not.
+- A package that uses the SDK only through another package in the same repo is named, but not checked. Generated bindings that
+  are not in the folder, and calls such as `tx.send()` on an object without a type, are missed without a word.
+- Vue, Svelte and Astro files are not read. Those that may be affected are listed for a check by hand.
 - The type check finds renamed and removed functions. It cannot find changed behaviour, so run your own tests after `--fix`.
 - It asks the testnet faucet for about a dozen accounts per run. If the faucet is busy, it says "could not test".
 - Used on macOS and Linux. Not tried on Windows.
