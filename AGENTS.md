@@ -1,0 +1,30 @@
+# Working on Stillworks
+
+A command-line tool that tests one app's exact Stellar SDK version on testnet and shows which lines of the app are affected.
+
+## Commands
+- `npm ci`, then `npm test`: build and unit tests. No network.
+- `npm run check -- <folder>`: a full run on testnet, about a minute.
+- `npm run demo`: the sample app, then a full run on it. It ends with exit code 1, because the sample is broken on purpose.
+- `cargo test` in `contracts/canary`: contract tests.
+- Rebuild the contract, only needed after changing it (Rust 1.95 with the `wasm32v1-none` target, Stellar CLI 30):
+  `cd contracts/canary && CARGO_TARGET_DIR=target/wasm stellar contract build --out-dir ../../wasm`
+
+## Order of a run
+| File | Job |
+|---|---|
+| `src/detect.ts` | Find each `package.json` that asks for the SDK, and the version its lockfile pins |
+| `src/live.ts` | Install that version in a temp folder, run the canary and the probes, compare |
+| `src/canary.ts` | Make one new transaction of each 2026 kind |
+| `src/probe.ts` | Runs in its own process, once per SDK version. Holds the checks |
+| `src/locate.ts` | Type-check the app and find lines that use a failed function |
+| `src/fix.ts` | Plan the upgrade in memory, list what is left, write only on `--fix` |
+| `src/report.ts`, `src/cli.ts` | Text output, options, exit codes |
+
+## Rules
+- "Broken" needs proof: the app's version fails and the current version passes, on the same data. Anything else is "untested".
+- A check must not depend on what strangers did on testnet. Read the canary's own ledgers.
+- Never run or import code from the project being checked. `installSdk` accepts registry versions only.
+- `src/probe.ts` has to work on every SDK version from 11 on, so it uses no SDK types.
+- Testnet and throwaway keys only. No keys in the repo.
+- To add a check: add it in `src/probe.ts` with the SDK functions it covers, then add its effect in `src/report.ts`.
