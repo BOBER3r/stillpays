@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stillworks: does your Stellar app still work?</title>
+<meta name="description" content="Buy a coffee on Stellar testnet with an older SDK. The app says the payment failed. The shop has the money.">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<header>
+  <strong>Stillworks</strong>
+  <a href="https://github.com/BOBER3r/stillworks">Code on GitHub</a>
+</header>
+
+<main>
+  <section class="counter">
+    <div class="pitch">
+      <h1>The app says the payment failed. The shop has the money.</h1>
+      <p>Buy a coffee and see. This is a real payment on Stellar’s test network, so it costs nothing and needs no wallet.</p>
+      <fieldset>
+        <legend>The shop’s app uses Stellar SDK</legend>
+        <label><input type="radio" name="sdk" value="sdk-13" checked><span>13.3.0, from 2025</span></label>
+        <label><input type="radio" name="sdk" value="sdk-16"><span>16.4.1, what Stillworks upgrades to</span></label>
+      </fieldset>
+    </div>
+
+    <div class="scene">
+      <div class="terminal">
+        <div class="screen" id="screen" aria-live="polite"><p>1 flat white</p><p class="big">25 XLM</p></div>
+        <button id="pay" type="button">Pay 25 XLM</button>
+      </div>
+      <div class="till">
+        <div class="slot"></div>
+        <div class="receipt" aria-live="polite">
+          <p class="shop">The shop’s account</p>
+          <p id="shop-link" class="quiet">Opens with the first payment</p>
+          <ol id="lines"></ol>
+          <p class="total"><span>Received</span><span id="total">0 XLM</span></p>
+          <p class="quiet">Read from the network itself, not from the app</p>
+        </div>
+      </div>
+    </div>
+    <p id="note" role="status"></p>
+  </section>
+
+  <section class="plain">
+    <h2>Why this happens</h2>
+    <p>In September 2025 a Stellar upgrade put payment results in a new format, and SDK 13 cannot read it. The app still sends the payment, but it cannot read the answer. So it shows an error, and the customer may pay again. Three upgrades in 2026 added more kinds of transactions that older SDKs cannot read.</p>
+
+    <h2>Check your own app</h2>
+    <p>Stillworks installs the exact SDK version from your lockfile, makes a real testnet payment with it, and names the lines in your code that use what failed. It takes about half a minute and never runs your code.</p>
+<pre><code>git clone https://github.com/BOBER3r/stillworks
+cd stillworks &amp;&amp; npm ci
+npm run check -- ../my-app</code></pre>
+<pre class="answer"><code><b>BROKEN</b>  coffee-shop uses functions that fail on SDK 13.3.0
+
+The payment goes through, but the app gets an error
+instead of the result. A user may pay again.
+  <b>src/pay.ts:22</b>  let result = await server.getTransaction(hash);
+
+Fix: upgrade to <b>16.4.1</b>, the smallest version that passed every check</code></pre>
+
+    <h2>How common it is</h2>
+    <p>On 24 December 2026 I ran it on 57 public Stellar projects. Each square is one project.</p>
+    <div class="survey" id="survey"></div>
+    <p>I read the code behind all 11 broken ones: 10 are real, and one is a false alarm. I did not run those apps, and I do not name them.</p>
+  </section>
+</main>
+</body>
+</html>

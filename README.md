@@ -1,9 +1,10 @@
 # Stillworks
 
-**Does your Stellar app still work after this year's upgrades?**
+**Does your Stellar app still work after the latest network upgrades?**
 
-Stellar changed its transaction format several times in 2026. Apps on an older `@stellar/stellar-sdk` still send payments,
-but many can no longer read the result. This is what the sample app in this repo does today:
+Stellar's network upgrades keep adding to its transaction format: Protocol 23 in September 2025, then Protocols 27, 28 and
+30 in 2026. An app on an older `@stellar/stellar-sdk` still sends payments, but it may no longer read the result. This is
+what the sample app in this repo does today:
 
 ```
 Buying a coffee for 25 XLM...
@@ -89,6 +90,15 @@ jobs:
 It never runs your app's code. The SDK comes from the npm registry only, with install scripts off, and does not see your
 environment variables.
 
+## See it in a browser
+
+```bash
+npm ci --prefix web && npm start --prefix web    # then open http://localhost:4173
+```
+
+The [page](web/src/main.ts) runs the sample app's own payment code twice, once with SDK 13.3.0 and once with 16.4.1. Every
+click is a real testnet payment. The receipt comes straight from the network, not from the app. No wallet needed.
+
 ## What breaks
 
 Measured on testnet on 24 December 2026, compared with 17.5.0:
@@ -107,6 +117,15 @@ one is true now drops every event.
 
 Mainnet has the same problem. Read-only, the same day: 12.3.0 and 13.3.0 failed to read 12 of 12 recent transactions and
 10 of 10 full pages of XLM events. 14.6.1 read all of them.
+
+Which upgrade did what:
+
+- **Protocol 23 (3 September 2025)** put payment results in a new format, which SDK 13 and older cannot read. This is the
+  failure in the demo.
+- **Protocols 27, 28 and 30 (July, September and November 2026)** added delegated approvals, contracts that share code and
+  `W...` addresses. An SDK from before each one cannot read those transactions, even when it reads its own payments well.
+
+The dates are from [Stellar's version list](https://developers.stellar.org/docs/networks/software-versions).
 
 ## How common it is
 

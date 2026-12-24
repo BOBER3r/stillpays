@@ -5,6 +5,7 @@ A command-line tool that tests one app's exact Stellar SDK version on testnet an
 ## Commands
 - `npm ci`, then `npm test`: build and unit tests. No network.
 - `npm run check -- <folder>`: a full run on testnet, about half a minute.
+- `npm start --prefix web`: the web page with the live payment demo. Run `npm ci --prefix web` first. Type check: `npx tsc -p web`.
 - `npm run demo`: the sample app, then a full run on it. It ends with exit code 1, because the sample is broken on purpose.
 - `cargo test` in `contracts/canary`: contract tests.
 - Rebuild the contract, only needed after changing it (Rust 1.95 with the `wasm32v1-none` target, Stellar CLI 30):

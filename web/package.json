@@ -1,0 +1,17 @@
+{
+  "name": "stillworks-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs --serve"
+  },
+  "dependencies": {
+    "@fontsource-variable/schibsted-grotesk": "^5.0.0",
+    "@fontsource-variable/martian-mono": "^5.0.0",
+    "buffer": "^6.0.3",
+    "esbuild": "^0.25.0",
+    "sdk-13": "npm:@stellar/stellar-sdk@13.3.0",
+    "sdk-16": "npm:@stellar/stellar-sdk@16.4.1"
+  }
+}

@@ -21,6 +21,14 @@ jobs:
       - uses: actions/checkout@v4
       - run: rustup toolchain install 1.95 --profile minimal && cargo +1.95 test --locked
         working-directory: contracts/canary
+  page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm ci --prefix web
+      - run: npx tsc -p web && npm run build --prefix web
   # The sample app is broken on purpose, so the action has to fail on it.
   action:
     runs-on: ubuntu-latest
