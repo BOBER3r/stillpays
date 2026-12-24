@@ -5,10 +5,10 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "stillworks": "dist/cli.js"
+    "stillworks": "dist/src/cli.js"
   },
   "files": [
-    "dist",
+    "dist/src",
     "wasm"
   ],
   "engines": {
@@ -17,14 +17,13 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "npm run build --silent && node --test \"dist/test/*.test.js\"",
-    "check": "npm run build --silent && node dist/src/cli.js"
+    "check": "npm run build --silent && node dist/src/cli.js",
+    "demo": "npm ci --prefix examples/coffee-shop --silent && npm start --prefix examples/coffee-shop --silent; npm run check --silent -- examples/coffee-shop"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0",
+    "@types/node": "^22.20.8",
     "typescript": "5.9.3",
     "yaml": "^2.9.1"
-  },
-  "devDependencies": {
-    "@types/node": "^22.20.8"
   }
 }
