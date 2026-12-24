@@ -56,9 +56,17 @@ export function createProgram(dir: string, sdk: Sdk, files: string[], changed = 
   return ts.createProgram(files, options, host);
 }
 
+/** The name in `object.name` and in `const { name } = object`, with the object it is read from. */
+export function memberOf(node: ts.Node): { name: ts.Node & { text: string }; object: ts.Node } | undefined {
+  if (ts.isPropertyAccessExpression(node)) return { name: node.name, object: node.expression };
+  if (!ts.isBindingElement(node) || !ts.isObjectBindingPattern(node.parent)) return undefined;
+  const name = node.propertyName ?? node.name;
+  return ts.isIdentifier(name) ? { name, object: node.parent } : undefined;
+}
+
 /** `RpcServer.getTransaction` for a method that the SDK declares, whatever the app calls its variable. */
-export function sdkApi(checker: ts.TypeChecker, name: ts.Node, sdk: Sdk): string | undefined {
-  const symbol = checker.getSymbolAtLocation(name);
+export function sdkApi(checker: ts.TypeChecker, { name, object }: { name: ts.Node & { text: string }; object: ts.Node }, sdk: Sdk): string | undefined {
+  const symbol = ts.isObjectBindingPattern(object) ? checker.getTypeAtLocation(object).getProperty(name.text) : checker.getSymbolAtLocation(name);
   for (const declaration of symbol?.declarations ?? []) {
     const file = declaration.getSourceFile().fileName;
     if (!file.includes(`node_modules/${sdk.name}/`)) continue;
@@ -82,12 +90,13 @@ export function locate(root: string, dir: string, sdk: Sdk, apis: Set<string>, n
     if (!own.has(source.fileName)) continue;
     const usesSdk = source.text.includes(sdk.name);
     const visit = (node: ts.Node): void => {
-      if (ts.isPropertyAccessExpression(node) && methods.has(node.name.text)) {
-        const api = sdkApi(checker, node.name, sdk);
-        const untyped = !api && usesSdk && DISTINCTIVE.test(node.name.text) && (checker.getTypeAtLocation(node.expression).flags & ts.TypeFlags.Any) !== 0;
-        const match = api ?? (untyped ? methods.get(node.name.text) : undefined);
+      const member = memberOf(node);
+      if (member && methods.has(member.name.text)) {
+        const api = sdkApi(checker, member, sdk);
+        const untyped = !api && usesSdk && DISTINCTIVE.test(member.name.text) && (checker.getTypeAtLocation(member.object).flags & ts.TypeFlags.Any) !== 0;
+        const match = api ?? (untyped ? methods.get(member.name.text) : undefined);
         if (match && apis.has(match)) {
-          const { line } = source.getLineAndCharacterOfPosition(node.name.getStart());
+          const { line } = source.getLineAndCharacterOfPosition(member.name.getStart());
           findings.push({
             file: relative(root, source.fileName), line: line + 1, api: match, sure: !!api,
             code: source.text.split('\n')[line]!.trim().slice(0, 120),

@@ -17,7 +17,7 @@ export interface ProbeInput {
 
 /** `api` holds the SDK functions a check covers, as `Class.method`. The scanner looks for the same names. */
 export interface Check { id: string; api: string[]; what: string; ok: boolean; error?: string; network?: boolean; absent?: boolean; field?: boolean }
-export interface ProbeResult { payment: { hash: string; status: string }; checks: Check[] }
+export interface ProbeResult { payment: { hash: string }; checks: Check[] }
 
 const input = JSON.parse(process.argv[2]!) as ProbeInput;
 // SDK types differ between versions, and this file has to run on all of them.
@@ -68,7 +68,7 @@ const draft = new S.TransactionBuilder(account, { fee: '1000000', networkPassphr
 const tx = await server.prepareTransaction(draft);
 tx.sign(payer);
 const sent = await server.sendTransaction(tx);
-const payment = { hash: sent.hash as string, status: (await outcome(sent.hash)).status };
+if ((await outcome(sent.hash)).status !== 'SUCCESS') throw new Error('the network rejected the payment');
 
 // 2. What an app does next. Lists start at the canary's ledgers, so the answer does not depend on strangers.
 const canaryLedgers = [...new Set(input.canary.shapes.map((shape) => shape.ledger))];
@@ -148,4 +148,4 @@ const checks = await Promise.all([
       expect((await server.getTransaction(shape.hash)).status === 'SUCCESS', 'not successful');
     })),
 ]);
-process.stdout.write(JSON.stringify({ payment, checks } satisfies ProbeResult));
+process.stdout.write(JSON.stringify({ payment: { hash: sent.hash }, checks } satisfies ProbeResult));

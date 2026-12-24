@@ -71,6 +71,16 @@ test('pagingToken: becomes id on SDK events, and stays on other objects', () => 
   assert.match(read('a.ts'), /events\(\)\[0\]!\.id, own\.pagingToken\]/);
 });
 
+test('pagingToken: a destructured field keeps its local name', () => {
+  const { root, plan, read } = upgrade({
+    'a.ts': `import { rpc } from '${NAME}';\nexport const all = new rpc.Server('x').events().map(({ pagingToken, ledger }) => [pagingToken, ledger]);
+export const one = () => { const { pagingToken: at } = new rpc.Server('x').events()[0]!; return at; };`,
+  });
+  apply(root, plan.edits);
+  assert.match(read('a.ts'), /\(\{ id: pagingToken, ledger \}\) => \[pagingToken, ledger\]/);
+  assert.match(read('a.ts'), /const \{ id: at \}/);
+});
+
 test('leaves a SorobanRpc that is not from the SDK alone', () => {
   const { plan } = upgrade({ 'a.ts': `import { SorobanRpc } from './own';\nSorobanRpc.x;`, 'own.ts': 'export const SorobanRpc = { x: 1 };' });
   assert.deepEqual(plan.edits.map((e) => e.file), ['package.json']);

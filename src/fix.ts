@@ -6,7 +6,7 @@ import { join, relative } from 'node:path';
 import ts from 'typescript';
 import type { Target } from './detect.js';
 import type { Sdk } from './live.js';
-import { createProgram, sdkApi, sources } from './locate.js';
+import { createProgram, memberOf, sdkApi, sources } from './locate.js';
 
 const NEW_NAME = '@stellar/stellar-sdk';
 
@@ -61,8 +61,10 @@ function codeEdits(root: string, source: ts.SourceFile, checker: ts.TypeChecker,
       if (declared && declared.includes(`node_modules/${own.name}/`)) replace(name, 'rpc');
     }
     // The network stopped sending `pagingToken`. `id` holds the same position and is accepted as a cursor.
-    if (ts.isPropertyAccessExpression(node) && node.name.text === 'pagingToken' && sdkApi(checker, node.name, own) === 'EventResponse.pagingToken') {
-      replace(node.name, 'id');
+    const member = memberOf(node);
+    if (member?.name.text === 'pagingToken' && sdkApi(checker, member, own) === 'EventResponse.pagingToken') {
+      const shorthand = ts.isBindingElement(node) && !node.propertyName;
+      replace(member.name, shorthand ? 'id: pagingToken' : 'id');
     }
     ts.forEachChild(node, visit);
   };

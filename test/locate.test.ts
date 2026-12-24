@@ -84,3 +84,12 @@ export const good = (r: rpc.Api.GetEventsResponse) => r.events.filter((e) => e.i
 export const own = { inSuccessfulContractCall: true }.inSuccessfulContractCall;`,
   }, ['EventResponse.inSuccessfulContractCall']), [{ file: 'a.ts', line: 2, sure: true }]);
 });
+
+test('finds a removed event field that is taken out by destructuring', () => {
+  assert.deepEqual(find({
+    'a.ts': `import { rpc } from '@stellar/stellar-sdk';
+export const good = (r: rpc.Api.GetEventsResponse) => r.events.filter(({ inSuccessfulContractCall }) => inSuccessfulContractCall);
+export const named = (e: rpc.Api.EventResponse) => { const { inSuccessfulContractCall: ok } = e; return ok; };
+export const own = ({ inSuccessfulContractCall }: { inSuccessfulContractCall: boolean }) => inSuccessfulContractCall;`,
+  }, ['EventResponse.inSuccessfulContractCall']), [{ file: 'a.ts', line: 2, sure: true }, { file: 'a.ts', line: 3, sure: true }]);
+});

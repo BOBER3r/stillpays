@@ -16,6 +16,11 @@ test('npm: the locked version wins over the range', () => {
   assert.equal(found?.lockfile, 'package-lock.json');
 });
 
+test('a library that only lists the SDK as a peer dependency is checked too', () => {
+  const [found] = detect(project({ 'package.json': { peerDependencies: { [SDK]: '^13.0.0' } } }));
+  assert.equal(found?.range, '^13.0.0');
+});
+
 test('npm workspaces: a package\'s own copy wins over the shared one', () => {
   const root = project({
     'package.json': {},

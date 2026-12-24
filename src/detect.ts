@@ -34,7 +34,7 @@ export function detect(root: string): Target[] {
     if (!/[\\/]package\.json$/.test(file)) continue;
     const manifest = readJson(file);
     for (const name of SDK_NAMES) {
-      const range = manifest?.dependencies?.[name] ?? manifest?.devDependencies?.[name];
+      const range = manifest?.dependencies?.[name] ?? manifest?.devDependencies?.[name] ?? manifest?.peerDependencies?.[name];
       if (typeof range === 'string') targets.push(resolve(root, dirname(file), name, range));
     }
   }
