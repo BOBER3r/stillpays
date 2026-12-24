@@ -2,31 +2,29 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { detect } from './detect.js';
-import { apply, planUpgrade } from './fix.js';
-import { currentSdk, installSdk, testLive, type Sdk } from './live.js';
-import { locate } from './locate.js';
-import { broken, render, type Report } from './report.js';
+import { apply } from './fix.js';
+import { exitCode, judge } from './judge.js';
+import { installSdk, testLive } from './live.js';
+import { render } from './report.js';
 
 const HELP = `Does your Stellar app still work after this year's upgrades?
 
   stillworks <folder or GitHub address>
 
-Installs your exact SDK version in a temp folder, sends a real payment with it on testnet,
+Installs your exact SDK version in a separate folder, sends a real payment with it on testnet,
 and shows the lines in your code that use whatever failed. It never runs your code.
 
-  --fix    apply the smallest upgrade that works; only files without uncommitted changes
+  --fix    apply the smallest upgrade that works; only to files that are committed in Git
   --json   machine-readable result
   --help   this text
 
-Exit code: 0 works, 1 something is broken, 2 could not test.`;
+Exit code: 0 works, 1 broken or at risk, 2 no certain answer.`;
 
 /** The oldest supported release line. It needs the fewest code changes, and every run tests that it still works. */
 const SMALLEST = '^16.4.1';
-
-const compareMajor = (a: string, b: string) => parseInt(a) - parseInt(b);
 
 async function main(): Promise<number> {
   const { values, positionals } = parseArgs({
@@ -42,49 +40,30 @@ async function main(): Promise<number> {
   const targets = detect(root);
   if (!targets.length) throw new Error('no package.json here asks for @stellar/stellar-sdk');
 
-  say('Installing the SDK version this app uses...');
-  const sdks = await Promise.all(targets.map((t) => installSdk(t.name, t.version, t.baseVersion)));
-  const smallest = await installSdk('@stellar/stellar-sdk', SMALLEST);
-  const unique = [...new Map([...sdks, smallest].map((sdk) => [sdk.dir, sdk])).values()];
-  say('Sending test payments on testnet, about 40 seconds...\n');
-  const results = await testLive(unique);
-
-  const resultOf = (sdk: Sdk) => results[unique.findIndex((other) => other.dir === sdk.dir)]!;
-  const current = currentSdk();
-  const passed = resultOf(smallest).checks.every((check) => check.verdict === 'works' || check.field);
+  say('Testing with real payments on testnet, about 35 seconds...');
+  const keys = targets.map(({ name, source, version, baseVersion }) => JSON.stringify([name, version, baseVersion, source]));
+  const unique = [...new Set(keys)];
+  const [smallest, ...results] = await testLive([
+    installSdk('@stellar/stellar-sdk', SMALLEST),
+    ...unique.map((key) => installSdk(...JSON.parse(key, (_, value) => value ?? undefined) as Parameters<typeof installSdk>)),
+  ], say);
   const dirs = targets.map((target) => target.dir);
+  const reports = targets.map((target, i) => judge(root, target, results[unique.indexOf(keys[i]!)]!, smallest!, dirs));
 
-  const reports: Report[] = targets.map((target, i) => {
-    const sdk = sdks[i]!;
-    const result = resultOf(sdk);
-    const apis = new Set(result.checks.filter((c) => c.verdict === 'broken').flatMap((c) => c.api));
-    const findings = apis.size ? locate(root, target.dir, sdk, apis, dirs) : [];
-    // A removed field only matters to an app that reads it.
-    const checks = result.checks.filter((c) => !c.field || findings.some((finding) => c.api.includes(finding.api)));
-    const live = { ...result, checks };
-    const report = { target, folder: relative(root, target.dir), live, findings };
-    if (!checks.some((c) => c.verdict === 'broken' && (!c.field || c.id === 'field-pagingToken'))) return report;
-    const removed = findings.filter((finding) => finding.api === 'EventResponse.inSuccessfulContractCall')
-      .map(({ file, line }) => ({ file, line, message: 'The network no longer sends inSuccessfulContractCall.' }));
-    const plan = (next: Sdk) => {
-      const upgrade = planUpgrade(root, target, sdk, next, dirs);
-      return { ...upgrade, left: [...removed, ...upgrade.left] };
-    };
-    const older = passed && compareMajor(sdk.version, smallest.version) <= 0;
-    return older ? { ...report, upgrade: plan(smallest), newest: plan(current) } : { ...report, upgrade: plan(current) };
-  });
   if (values.fix) apply(root, reports.flatMap((report) => report.upgrade?.edits ?? []));
-  console.log(values.json ? JSON.stringify(reports, null, 2) : reports.map((r) => render(r, process.stdout.isTTY, values.fix)).join('\n\n'));
-  if (reports.some((report) => broken(report).length)) return 1;
-  return reports.some((report) => report.live.checks.some((check) => check.verdict === 'untested')) ? 2 : 0;
+  say('');
+  console.log(values.json ? JSON.stringify(reports, null, 2) : reports.map((report) => render(report, process.stdout.isTTY, values.fix)).join('\n\n\n'));
+  return exitCode(reports);
 }
 
 function open(where: string, say: (text: string) => void): string {
   if (existsSync(where)) return resolve(where);
   if (!/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/.test(where)) throw new Error(`"${where}" is not a folder or a GitHub address`);
-  const dir = mkdtempSync(join(tmpdir(), 'stillworks-app-'));
+  const dir = join(mkdtempSync(join(tmpdir(), 'stillworks-app-')), basename(where));
   say(`Copying ${where}...`);
-  execFileSync('git', ['clone', '--quiet', '--depth', '1', where, dir], { stdio: ['ignore', 'ignore', 'inherit'] });
+  execFileSync('git', ['clone', '--quiet', '--depth', '1', where, dir], {
+    stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, GIT_TERMINAL_PROMPT: '0' }, timeout: 120_000, // fail instead of asking for a password
+  });
   return dir;
 }
 

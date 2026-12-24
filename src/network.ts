@@ -10,7 +10,7 @@ export class NetworkProblem extends Error {
   override name = 'NetworkProblem';
 }
 
-const NETWORK_ERROR = /NetworkProblem|fetch failed|ECONN|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|socket hang up|network error|timed? ?out|status code (429|5\d\d)|too many requests/i;
+const NETWORK_ERROR = /NetworkProblem|service unavailable|bad gateway|unexpected token '?<|fetch failed|ECONN|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|socket hang up|network error|timed? ?out|status code (429|5\d\d)|too many requests/i;
 
 export function isNetworkError(error: unknown): boolean {
   const e = error as { name?: string; message?: string; code?: string; cause?: { code?: string } };
@@ -38,19 +38,30 @@ export async function rawRpc(method: string, params?: object): Promise<any> {
 
 /** Waits until testnet itself reports the outcome of a transaction. */
 export async function outcome(hash: string): Promise<{ status: 'SUCCESS' | 'FAILED'; ledger: number }> {
-  for (let i = 0; i < 40; i++) {
+  for (const end = Date.now() + 60_000; Date.now() < end;) {
     const { status, ledger } = await rawRpc('getTransaction', { hash });
     if (status === 'SUCCESS' || status === 'FAILED') return { status, ledger };
     await sleep(1000);
   }
-  throw new NetworkProblem(`transaction ${hash} was not included within 40 seconds`);
+  throw new NetworkProblem(`transaction ${hash} was not included within 60 seconds`);
+}
+
+/** Testnet answers TRY_AGAIN_LATER when it is busy. Nothing was sent then, so sending again is safe. */
+export async function sendWhenReady<T extends { status: string }>(send: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const sent = await send();
+    if (sent.status !== 'TRY_AGAIN_LATER') return sent;
+    await sleep(2000);
+  }
+  throw new NetworkProblem('testnet is too busy to accept a payment');
 }
 
 /** Gives a new account 10,000 test XLM. */
 export async function fund(publicKey: string): Promise<void> {
   for (let attempt = 0; attempt < 5; attempt++) {
-    const response = await fetch(`https://friendbot.stellar.org/?addr=${publicKey}`).catch(() => undefined);
-    if (response?.ok) return;
+    const response = await fetch(`https://friendbot.stellar.org/?addr=${publicKey}`, { signal: AbortSignal.timeout(20_000) }).catch(() => undefined);
+    // After a lost answer the account already exists, and the faucet says 400.
+    if (response?.ok || (attempt > 0 && response?.status === 400)) return;
     await sleep(1500 * (attempt + 1));
   }
   throw new NetworkProblem('friendbot, the testnet faucet, did not fund a test account');

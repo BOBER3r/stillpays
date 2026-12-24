@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -7,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 import type { Target } from '../src/detect.js';
 import { apply, planUpgrade } from '../src/fix.js';
 import type { Sdk } from '../src/live.js';
-import { project } from './project.js';
+import { openApp } from '../src/locate.js';
+import { commit, project } from './project.js';
 
 const NAME = '@stellar/stellar-sdk';
 const next: Sdk = { name: NAME, version: '17.5.0', dir: dirname(fileURLToPath(import.meta.url)) };
@@ -26,10 +26,11 @@ export declare class Server { constructor(url: string); gone(): void; events(): 
   return { name, version: '12.3.0', dir };
 }
 
-function upgrade(files: Record<string, string>, name = NAME) {
+function upgrade(files: Record<string, string>, name = NAME, committed = true) {
   const root = realpathSync(project({ 'package.json': `{\n  "dependencies": { "${name}": "^12.0.0" }\n}`, ...files }));
-  const target: Target = { dir: root, name, range: '^12.0.0', version: '12.3.0' };
-  const plan = planUpgrade(root, target, oldSdk(name), next);
+  if (committed) commit(root);
+  const target: Target = { dir: root, name, source: name, range: '^12.0.0', version: '12.3.0' };
+  const plan = planUpgrade(openApp(root, root, oldSdk(name)), target, next);
   return { root, plan, read: (file: string) => readFileSync(join(root, file), 'utf8') };
 }
 
@@ -94,11 +95,24 @@ test('lists what it cannot change, with the line, and not the errors that were t
   assert.match(plan.left[0]!.message, /gone/);
 });
 
+test('lists a pinned version, a second SDK entry and a Vue file, because it leaves them alone', () => {
+  const { plan } = upgrade({
+    'package.json': `{\n  "dependencies": { "stellar-sdk": "^12.0.0", "${NAME}": "^14.0.0" },\n  "overrides": { "${NAME}": "12.3.0" }\n}`,
+    'App.vue': `<script>import { SorobanRpc } from 'stellar-sdk'</script>`,
+  }, 'stellar-sdk');
+  assert.deepEqual(plan.edits, []);
+  assert.deepEqual(plan.left.map(({ file, line }) => `${file}:${line}`), ['package.json:3', 'package.json:2', 'App.vue:1']);
+});
+
 test('writes nothing when a file has changes that are not committed', () => {
   const { root, plan, read } = upgrade({});
-  const git = (...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd: root, stdio: 'ignore' });
-  git('init'); git('add', '.'); git('commit', '-m', 'x');
   writeFileSync(join(root, 'package.json'), `${read('package.json')}\n`);
-  assert.throws(() => apply(root, plan.edits), /not committed/);
+  assert.throws(() => apply(root, plan.edits), /Commit these files first/);
+  assert.match(read('package.json'), /\^12\.0\.0/);
+});
+
+test('writes nothing outside Git, where the change could not be undone', () => {
+  const { root, plan, read } = upgrade({}, NAME, false);
+  assert.throws(() => apply(root, plan.edits), /Commit these files first/);
   assert.match(read('package.json'), /\^12\.0\.0/);
 });

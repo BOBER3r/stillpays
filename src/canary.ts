@@ -5,7 +5,7 @@ import {
   Address, Asset, authorizeEntry, buildWithDelegatesEntry, Claimant, Contract, encodeMuxedContractAddress, hash,
   Keypair, nativeToScVal, Operation, rpc, StrKey, type Transaction, TransactionBuilder, xdr,
 } from '@stellar/stellar-sdk';
-import { fund, NetworkProblem, outcome, PASSPHRASE, RPC_URL } from './network.js';
+import { fund, NetworkProblem, outcome, PASSPHRASE, RPC_URL, sendWhenReady } from './network.js';
 
 export interface Shape { id: 'muxed' | 'delegated' | 'shared'; cap: string; what: string; hash: string; ledger: number }
 export interface CanaryRun { contractId: string; owner: string; shapes: Shape[];
@@ -32,7 +32,7 @@ const call = async (source: Keypair, operation: Op) => submit(source, await serv
 
 async function submit(source: Keypair, tx: Transaction): Promise<Sent> {
   tx.sign(source);
-  const sent = await server.sendTransaction(tx);
+  const sent = await sendWhenReady(() => server.sendTransaction(tx));
   if (sent.status === 'ERROR') throw new NetworkProblem(`testnet refused a canary transaction (${sent.hash})`);
   const { status, ledger } = await outcome(sent.hash);
   if (status !== 'SUCCESS') throw new Error(`canary transaction ${sent.hash} failed`);

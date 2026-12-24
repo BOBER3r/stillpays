@@ -4,14 +4,14 @@ import { realpathSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import type { Sdk } from '../src/live.js';
-import { locate } from '../src/locate.js';
+import { locate, openApp } from '../src/locate.js';
 import { project } from './project.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const sdk: Sdk = { name: '@stellar/stellar-sdk', version: '17.5.0', dir: here };
 const find = (files: Record<string, string>, apis = ['RpcServer.getTransaction'], using = sdk) => {
   const root = realpathSync(project(files));
-  return locate(root, root, using, new Set(apis)).map(({ file, line, sure }) => ({ file, line, sure }));
+  return locate(openApp(root, root, using), new Set(apis)).map(({ file, line, sure }) => ({ file, line, sure }));
 };
 
 test('follows the server through another file, a class field and a parameter', () => {
@@ -42,6 +42,13 @@ test('marks a match as unsure when the type of the object is unknown', () => {
   }), [{ file: 'a.ts', line: 2, sure: false }]);
 });
 
+test('sees a call in brackets, and one in a helper that never names the SDK', () => {
+  assert.deepEqual(find({
+    'a.ts': `import { rpc } from '@stellar/stellar-sdk';\nnew rpc.Server('x')['getTransaction']('h');`,
+    'wait.js': `export const wait = (server, hash) => server.getTransaction(hash);`,
+  }), [{ file: 'a.ts', line: 2, sure: true }, { file: 'wait.js', line: 1, sure: false }]);
+});
+
 test('does not guess from a name that any library could use', () => {
   assert.deepEqual(find({
     'a.ts': `import { Networks } from '@stellar/stellar-sdk';\nexport const open = (Other: any) => Other.from(Networks.TESTNET);`,
@@ -51,6 +58,15 @@ test('does not guess from a name that any library could use', () => {
 test('uses the path aliases of the project', () => {
   assert.deepEqual(find({
     'tsconfig.json': `{ "compilerOptions": { "baseUrl": ".", "paths": { "@/*": ["./src/*"] } } }`,
+    'src/server.ts': `import { rpc } from '@stellar/stellar-sdk';\nexport const server = new rpc.Server('x');`,
+    'src/a.ts': `import { server } from '@/server';\nserver.getTransaction('h');`,
+  }), [{ file: 'src/a.ts', line: 2, sure: true }]);
+});
+
+test('uses path aliases that come from an extended config', () => {
+  assert.deepEqual(find({
+    'tsconfig.json': `{ "extends": "./config/base.json" }`,
+    'config/base.json': `{ "compilerOptions": { "paths": { "@/*": ["../src/*"] } } }`,
     'src/server.ts': `import { rpc } from '@stellar/stellar-sdk';\nexport const server = new rpc.Server('x');`,
     'src/a.ts': `import { server } from '@/server';\nserver.getTransaction('h');`,
   }), [{ file: 'src/a.ts', line: 2, sure: true }]);
@@ -73,7 +89,7 @@ new Horizon.Server('x').getTransaction('h');`,
 test('leaves out a package inside the folder that has its own SDK version', () => {
   const code = `import { rpc } from '@stellar/stellar-sdk';\nnew rpc.Server('x').getTransaction('h');`;
   const root = realpathSync(project({ 'a.ts': code, 'apps/web/b.ts': code }));
-  const found = locate(root, root, sdk, new Set(['RpcServer.getTransaction']), [root, join(root, 'apps/web')]);
+  const found = locate(openApp(root, root, sdk, [root, join(root, 'apps/web')]), new Set(['RpcServer.getTransaction']));
   assert.deepEqual(found.map((f) => f.file), ['a.ts']);
 });
 

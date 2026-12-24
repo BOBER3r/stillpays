@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { compare, type LiveCheck } from '../src/live.js';
 import { isNetworkError, NetworkProblem } from '../src/network.js';
 import type { Check } from '../src/probe.js';
-import { worst } from '../src/report.js';
+import { worst } from '../src/judge.js';
 
 const check = (over: Partial<Check>): Check => ({ id: 'x', api: ['RpcServer.getTransaction'], what: 'read', ok: true, ...over });
 const verdicts = (own: Check, current: Check[]) => compare([own], current).map((c) => c.verdict);

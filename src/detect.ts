@@ -11,13 +11,18 @@ const LOCKFILES = { 'package-lock.json': npm, 'pnpm-lock.yaml': pnpm, 'yarn.lock
 export interface Target {
   /** Folder of the package.json that asks for the SDK. */
   dir: string;
+  /** The name the app imports. */
   name: string;
+  /** The npm package behind that name. It differs for an `npm:` alias. */
+  source: string;
   /** What package.json asks for. */
   range: string;
   /** The locked version, or the range when there is no usable lockfile. */
   version: string;
   baseVersion?: string;
   lockfile?: string;
+  /** A lockfile that is there, but does not tell the version. */
+  unread?: string;
 }
 
 export function* walk(dir: string): Generator<string> {
@@ -33,24 +38,34 @@ export function detect(root: string): Target[] {
   for (const file of walk(root)) {
     if (!/[\\/]package\.json$/.test(file)) continue;
     const manifest = readJson(file);
-    for (const name of SDK_NAMES) {
-      const range = manifest?.dependencies?.[name] ?? manifest?.devDependencies?.[name] ?? manifest?.peerDependencies?.[name];
-      if (typeof range === 'string') targets.push(resolve(root, dirname(file), name, range));
+    const asked = { ...manifest?.peerDependencies, ...manifest?.optionalDependencies, ...manifest?.devDependencies, ...manifest?.dependencies };
+    for (const [name, range] of Object.entries(asked)) {
+      if (typeof range !== 'string') continue;
+      const alias = /^npm:(.+)@([^@]*)$/.exec(range);
+      if (alias && SDK_NAMES.includes(alias[1]!)) targets.push(resolve(root, dirname(file), name, range, alias[1], alias[2]));
+      else if (SDK_NAMES.includes(name)) targets.push(resolve(root, dirname(file), name, range));
     }
   }
   return targets;
 }
 
-function resolve(root: string, dir: string, name: string, range: string): Target {
+/** A folder, an address or another package. Its lockfile entry can still show a normal version number. */
+const FOREIGN = /^(file|link|portal|patch|npm):|\//;
+
+function resolve(root: string, dir: string, name: string, range: string, source = name, version = range): Target {
+  if (FOREIGN.test(version)) return { dir, name, source, range, version };
+  let unread: string | undefined;
   for (let at = dir; ; at = dirname(at)) {
     for (const [lockfile, read] of Object.entries(LOCKFILES)) {
       const path = join(at, lockfile);
       if (!existsSync(path)) continue;
       const lookup = read(readFileSync(path, 'utf8'), relative(at, dir).replaceAll('\\', '/'));
-      const version = lookup(name, range);
-      if (version) return { dir, name, range, version, baseVersion: lookup(BASE, undefined, name), lockfile: relative(root, path) };
+      const locked = lookup(name, range);
+      if (locked) return { dir, name, source, range, version: locked, baseVersion: lookup(BASE, undefined, name), lockfile: relative(root, path) };
+      unread ??= relative(root, path);
     }
-    if (at === root) return { dir, name, range, version: range };
+    if (existsSync(join(at, 'bun.lockb'))) unread ??= relative(root, join(at, 'bun.lockb'));
+    if (at === root) return { dir, name, source, range, version, unread };
   }
 }
 
@@ -87,24 +102,29 @@ function pnpm(text: string, workspace: string): Lookup {
 }
 
 function yarn(text: string): Lookup {
-  const blocks = text.split(/\n(?=\S)/);
+  const plain = (wanted: string) => wanted.replace('@npm:', '@');
+  const blocks = text.split(/\n(?=\S)/).map((block) => ({
+    wanted: block.slice(0, block.indexOf('\n')).replace(/[":]+$|"/g, '').split(/,\s*/).map(plain),
+    version: /^\s+version:?\s+"?([^"\s]+)/m.exec(block)?.[1],
+  }));
   return (name, range) => {
-    const versions = blocks
-      .filter((block) => {
-        const wanted = block.slice(0, block.indexOf('\n')).replace(/[":]+$|"/g, '').split(/,\s*/).map((w) => w.replace('@npm:', '@'));
-        return wanted.some((w) => (range ? w === `${name}@${range}` : w.startsWith(`${name}@`)));
-      })
-      .map((block) => /^\s+version:?\s+"?([^"\s]+)/m.exec(block)?.[1]);
-    return new Set(versions).size === 1 ? plainVersion(versions[0]) : undefined;
+    const all = blocks.filter(({ wanted }) => wanted.some((w) => w.startsWith(`${name}@`)));
+    const exact = all.filter(({ wanted }) => wanted.includes(plain(`${name}@${range}`)));
+    // With `resolutions` no entry has the range from package.json, but a single version is still certain.
+    const versions = new Set((exact.length ? exact : all).map(({ version }) => version));
+    return versions.size === 1 ? plainVersion([...versions][0]) : undefined;
   };
 }
 
-function bun(text: string): Lookup {
-  return (name) => plainVersion(new RegExp(`^\\s*"${name}": \\["${name}@([^"]+)"`, 'm').exec(text)?.[1]);
+function bun(text: string, workspace: string): Lookup {
+  const lock = parseOr(() => JSON.parse(text.replace(/,(?=\s*[}\]])/g, '')));
+  const owner = lock?.workspaces?.[workspace]?.name;
+  return (name, _range, parent) =>
+    plainVersion([`${owner}/${parent}/${name}`, `${parent}/${name}`, `${owner}/${name}`, name].map((key) => lock?.packages?.[key]?.[0]).find(Boolean));
 }
 
-/** `13.3.0(react@19)` becomes `13.3.0`. Links and Git addresses are not versions. */
-const plainVersion = (value?: string) => /^\d+\.\d+\.\d+[\w.+-]*/.exec(value ?? '')?.[0];
+/** `13.3.0(react@19)` and `/stellar-sdk@13.3.0` become `13.3.0`. Links and Git addresses are not versions. */
+const plainVersion = (value?: string) => /(?:^|@)(\d+\.\d+\.\d+[\w.+-]*)/.exec(value ?? '')?.[1];
 const readJson = (file: string) => parseOr(() => JSON.parse(readFileSync(file, 'utf8')));
 function parseOr(read: () => any): any {
   try { return read(); } catch { return undefined; }

@@ -80,6 +80,43 @@ test('bun', () => {
   assert.equal(detect(project({ 'package.json': app, 'bun.lock': lock }))[0]?.version, '13.0.0');
 });
 
+test('bun workspaces: a package\'s own copy wins', () => {
+  const lock = `{ "workspaces": { "": { "name": "all" }, "web": { "name": "@x/web", }, },
+    "packages": { "${SDK}": ["${SDK}@14.0.0"], "@x/web/${SDK}": ["${SDK}@13.3.0"], } }`;
+  assert.equal(detect(project({ 'web/package.json': app, 'bun.lock': lock }))[0]?.version, '13.3.0');
+});
+
+test('yarn resolutions: the only locked version counts, whatever package.json asks for', () => {
+  const lock = `# yarn lockfile v1\n\n"${SDK}@13.1.0":\n  version "13.1.0"\n`;
+  assert.equal(detect(project({ 'package.json': app, 'yarn.lock': lock }))[0]?.version, '13.1.0');
+});
+
+test('an npm: alias keeps the name the app imports and finds the locked version', () => {
+  const manifest = { dependencies: { 'stellar-old': `npm:${SDK}@^13.0.0` } };
+  const locks: Record<string, string> = {
+    'package-lock.json': `{ "packages": { "node_modules/stellar-old": { "name": "${SDK}", "version": "13.3.0" } } }`,
+    'yarn.lock': `"stellar-old@npm:${SDK}@^13.0.0":\n  version "13.3.0"\n`,
+    'pnpm-lock.yaml': `importers:\n  .:\n    dependencies:\n      stellar-old:\n        specifier: npm:${SDK}@^13.0.0\n        version: '${SDK}@13.3.0'\n`,
+    'bun.lock': `{ "packages": { "stellar-old": ["${SDK}@13.3.0", ""], } }`,
+  };
+  for (const [file, text] of Object.entries(locks)) {
+    const [found] = detect(project({ 'package.json': manifest, [file]: text }));
+    assert.deepEqual([found?.name, found?.source, found?.version], ['stellar-old', SDK, '13.3.0'], file);
+  }
+});
+
+test('a fork is not passed off as the real SDK, even when the lockfile shows a normal version', () => {
+  const lock = { packages: { [`node_modules/${SDK}`]: { version: '13.3.0', resolved: 'git+ssh://git@example.com/fork.git' } } };
+  for (const range of ['github:someone/fork', 'someone/fork', 'npm:other-sdk@13.3.0', 'file:../fork']) {
+    assert.equal(detect(project({ 'package.json': { dependencies: { [SDK]: range } }, 'package-lock.json': lock }))[0]?.version, range);
+  }
+});
+
+test('names a lockfile that does not tell the version', () => {
+  const [found] = detect(project({ 'package.json': app, 'yarn.lock': '# yarn lockfile v1\n' }));
+  assert.deepEqual([found?.version, found?.lockfile, found?.unread], ['^13.0.0', undefined, 'yarn.lock']);
+});
+
 test('without a lockfile it keeps the range and says so', () => {
   const [found] = detect(project({ 'package.json': app }));
   assert.equal(found?.version, '^13.0.0');

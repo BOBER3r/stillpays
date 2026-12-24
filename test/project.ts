@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -10,4 +11,11 @@ export function project(files: Record<string, string | object>): string {
     writeFileSync(join(root, name), typeof content === 'string' ? content : JSON.stringify(content));
   }
   return root;
+}
+
+/** Commits everything, as `--fix` asks for. */
+export function commit(root: string): void {
+  for (const args of [['init'], ['add', '.'], ['commit', '-m', 'x']]) {
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], { cwd: root, stdio: 'ignore' });
+  }
 }

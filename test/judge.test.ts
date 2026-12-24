@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict';
+import { realpathSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { exitCode, judge } from '../src/judge.js';
+import type { LiveCheck, LiveResult } from '../src/live.js';
+import { render } from '../src/report.js';
+import { project } from './project.js';
+
+const NAME = '@stellar/stellar-sdk';
+const dir = dirname(fileURLToPath(import.meta.url));
+const checks = (failing: Record<string, LiveCheck['verdict']>): LiveCheck[] => ([
+  ['payment', 'RpcServer.sendTransaction'], ['own-result', 'RpcServer.getTransaction'], ['latest-ledger', 'RpcServer.getLatestLedger'],
+  ['field-inSuccessfulContractCall', 'EventResponse.inSuccessfulContractCall'], ['read-muxed', 'RpcServer.getTransaction'],
+] as const).map(([id, api]) => ({
+  id, api: [api], what: id, verdict: failing[id] ?? 'works', ...(failing[id] && { error: 'Bad union switch: 4' }), ...(id.startsWith('field') && { field: true }),
+}));
+const result = (version: string, failing: Record<string, LiveCheck['verdict']> = {}): LiveResult => ({
+  sdk: { name: NAME, version, dir }, current: { name: NAME, version: '17.5.0', dir }, paid: 'abc123',
+  canary: { contractId: 'C', owner: 'G', shapes: [], eventLedger: 1 }, checks: checks(failing),
+});
+
+const PAY = `import { rpc } from '${NAME}';\nexport const read = (h: string) => new rpc.Server('x').getTransaction(h);`;
+function report(code: string, live: LiveResult | Error, smallest: LiveResult | Error = result('16.4.1'), file = 'a.ts') {
+  const root = realpathSync(project({ 'package.json': `{ "dependencies": { "${NAME}": "13.3.0" } }`, [file]: code }));
+  return judge(root, { dir: root, name: NAME, source: NAME, range: '13.3.0', version: '13.3.0' }, live, smallest, [root]);
+}
+const old = result('13.3.0', { 'own-result': 'broken', 'latest-ledger': 'broken', 'read-muxed': 'broken' });
+
+test('broken: the app calls a function that always fails', () => {
+  const found = report(PAY, old);
+  assert.equal(found.state, 'broken');
+  assert.equal(found.upgrade?.version, '16.4.1');
+  assert.equal(exitCode([found]), 1);
+  const [headline, , effect, line] = render(found, false).split('\n');
+  assert.match(headline!, /^BROKEN/);
+  assert.match(effect!, /A user may pay again/);
+  assert.match(line!, /a\.ts:2 .*getTransaction/);
+});
+
+test('works: the SDK fails checks, but the app does not use those functions', () => {
+  const found = report(`import { Keypair } from '${NAME}';\nKeypair.random();`, old);
+  assert.deepEqual([found.state, found.upgrade, exitCode([found])], ['works', undefined, 0]);
+  assert.match(render(found, false), /^WORKS .*uses nothing that fails on SDK 13\.3\.0/);
+});
+
+test('risk: the function fails only on new kinds of transactions', () => {
+  const found = report(PAY, result('14.6.1', { 'read-muxed': 'broken' }));
+  assert.deepEqual([found.state, exitCode([found])], ['risk', 1]);
+});
+
+test('unclear: only the name matches, or the file cannot be read', () => {
+  const byName = report('export const read = (server: any) => server.getTransaction();', old);
+  const vue = report(`<script>import { rpc } from '${NAME}'</script>`, old, undefined, 'App.vue');
+  assert.deepEqual([byName.state, vue.state, exitCode([byName])], ['unclear', 'unclear', 2]);
+  assert.match(render(vue, false), /App\.vue/);
+});
+
+test('untested: the network failed on something the app uses', () => {
+  const found = report(PAY, result('13.3.0', { 'own-result': 'untested' }));
+  assert.deepEqual([found.state, exitCode([found])], ['untested', 2]);
+  const text = render(found, false);
+  assert.match(text, /^COULD NOT TEST/);
+  assert.match(text, /untested own-result/);
+});
+
+test('untested: no result at all, and other apps still get theirs', () => {
+  const none = report(PAY, new Error('npm could not install it'));
+  assert.match(render(none, false), /npm could not install it/);
+  assert.equal(exitCode([none]), 2);
+  assert.equal(exitCode([none, report(PAY, old)]), 1);
+});
+
+test('offers no upgrade when the smallest one could not be tested, instead of a bigger one', () => {
+  for (const smallest of [result('16.4.1', { 'latest-ledger': 'untested' }), new Error('offline')]) {
+    const found = report(PAY, old, smallest);
+    assert.equal(found.upgrade, undefined);
+    assert.match(render(found, false), /could not be tested this time/);
+  }
+});
+
+test('goes to the current version when the smallest one is broken too, or the app is already past it', () => {
+  assert.equal(report(PAY, old, result('16.4.1', { 'latest-ledger': 'broken' })).upgrade?.version, '17.5.0');
+  assert.equal(report(PAY, result('17.0.1', { 'read-muxed': 'broken' })).upgrade?.version, '17.5.0');
+});
+
+test('a removed field that no upgrade brings back gets no upgrade', () => {
+  const found = report(`import { rpc } from '${NAME}';\nexport const ok = (e: rpc.Api.EventResponse) => e.inSuccessfulContractCall;`,
+    result('16.4.1', { 'field-inSuccessfulContractCall': 'broken' }), result('16.4.1', { 'field-inSuccessfulContractCall': 'broken' }));
+  assert.deepEqual([found.state, found.upgrade], ['broken', undefined]);
+  assert.match(render(found, false), /remove the condition/);
+});
+
+test('control characters from a project never reach the terminal', () => {
+  const found = report(`import { rpc } from '${NAME}';\nnew rpc.Server('x').getTransaction('\x1b[2J\x07');`, old);
+  assert.doesNotMatch(render(found, false), /[\x00-\x09\x0b-\x1f]/);
+});

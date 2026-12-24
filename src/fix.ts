@@ -1,12 +1,12 @@
 // Plans the smallest upgrade: which lines can be rewritten safely, and which ones need a person.
 // Nothing is written until `apply`. The plan is type-checked in memory first.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { accessSync, constants, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, relative } from 'node:path';
 import ts from 'typescript';
 import type { Target } from './detect.js';
 import type { Sdk } from './live.js';
-import { createProgram, memberOf, sdkApi, sources } from './locate.js';
+import { type App, createProgram, memberOf, sdkApi } from './locate.js';
 
 const NEW_NAME = '@stellar/stellar-sdk';
 
@@ -14,24 +14,45 @@ export interface Edit { file: string; line: number; from: string; to: string; st
 export interface Problem { file: string; line: number; message: string }
 export interface Upgrade { version: string; edits: Edit[]; left: Problem[] }
 
-export function planUpgrade(root: string, target: Target, own: Sdk, next: Sdk, nested: string[] = []): Upgrade {
-  const files = sources(target.dir, nested);
-  const program = createProgram(target.dir, own, files);
+export function planUpgrade({ root, files, program, sdk: own, unreadable }: App, target: Target, next: Sdk): Upgrade {
   const inApp = new Set(files);
   const edits = [
     ...manifestEdits(root, target, next.version),
     ...program.getSourceFiles().filter((s) => inApp.has(s.fileName)).flatMap((s) => codeEdits(root, s, program.getTypeChecker(), own)),
   ];
   const after = createProgram(target.dir, next, files, contents(root, edits));
-  return { version: next.version, edits, left: newProblems(root, inApp, program, after) };
+  return { version: next.version, edits, left: [
+    ...pins(root, target),
+    ...unreadable.map((file) => ({ file, line: 1, message: 'Uses the SDK, but Stillworks cannot check this kind of file.' })),
+    ...newProblems(root, inApp, program, after),
+  ] };
 }
 
 function manifestEdits(root: string, target: Target, version: string): Edit[] {
   const path = join(target.dir, 'package.json');
   const text = readFileSync(path, 'utf8');
+  if (target.name !== NEW_NAME && text.includes(`"${NEW_NAME}"`)) return []; // see `pins`
   const entry = new RegExp(`"${target.name}"(\\s*:\\s*)"${escape(target.range)}"`, 'g');
   return [...text.matchAll(entry)].map((match) =>
     edit(root, path, text, match.index, match[0], `"${NEW_NAME}"${match[1]}"^${version}"`));
+}
+
+/** Entries in package.json that Stillworks leaves alone, although they can stop the upgrade. */
+function pins(root: string, target: Target): Problem[] {
+  return [...new Set([root, target.dir])].map((dir) => join(dir, 'package.json')).filter(existsSync).flatMap((path) => {
+    const text = readFileSync(path, 'utf8');
+    const manifest = JSON.parse(text);
+    const problem = (key: string, message: string) => {
+      const at = text.indexOf(`"${key}"`);
+      return { file: relative(root, path), line: text.slice(0, at).split('\n').length, message };
+    };
+    return [
+      ...['overrides', 'resolutions', 'pnpm'].filter((key) => /"[^"]*stellar-(sdk|base)[^"]*":/.test(JSON.stringify(manifest[key] ?? '')))
+        .map((key) => problem(key, `"${key}" pins the SDK or stellar-base. Change it to the new version, or remove it.`)),
+      ...(dirname(path) === target.dir && target.name !== NEW_NAME && text.includes(`"${NEW_NAME}"`)
+        ? [problem(target.name, `${NEW_NAME} is already listed too. Remove ${target.name} and keep one.`)] : []),
+    ];
+  });
 }
 
 function codeEdits(root: string, source: ts.SourceFile, checker: ts.TypeChecker, own: Sdk): Edit[] {
@@ -64,7 +85,7 @@ function codeEdits(root: string, source: ts.SourceFile, checker: ts.TypeChecker,
     const member = memberOf(node);
     if (member?.name.text === 'pagingToken' && sdkApi(checker, member, own) === 'EventResponse.pagingToken') {
       const shorthand = ts.isBindingElement(node) && !node.propertyName;
-      replace(member.name, shorthand ? 'id: pagingToken' : 'id');
+      replace(member.name, shorthand ? 'id: pagingToken' : ts.isStringLiteral(member.name) ? "'id'" : 'id');
     }
     ts.forEachChild(node, visit);
   };
@@ -84,12 +105,12 @@ const requires = (node: ts.Node, isSdk: (n?: ts.Node) => boolean) =>
 /** Type errors that the upgrade adds. Edits never add or remove lines, so line numbers can be compared. */
 function newProblems(root: string, files: Set<string>, before: ts.Program, after: ts.Program): Problem[] {
   const list = (program: ts.Program) => program.getSourceFiles().filter((s) => files.has(s.fileName)).flatMap((source) =>
-    program.getSemanticDiagnostics(source).map((d) => ({
-      key: `${source.fileName}:${source.getLineAndCharacterOfPosition(d.start ?? 0).line}:${d.code}`,
-      file: relative(root, source.fileName),
-      line: source.getLineAndCharacterOfPosition(d.start ?? 0).line + 1,
-      message: ts.flattenDiagnosticMessageText(d.messageText, ' ').replace(/import\("[^"]*"\)\.?/g, '').slice(0, 160),
-    })));
+    program.getSemanticDiagnostics(source).map((d) => {
+      const file = relative(root, source.fileName);
+      const line = source.getLineAndCharacterOfPosition(d.start ?? 0).line + 1;
+      const message = ts.flattenDiagnosticMessageText(d.messageText, ' ').replace(/import\("[^"]*"\)\.?/g, '').slice(0, 160);
+      return { key: `${file}:${line}:${d.code}:${message}`, file, line, message };
+    }));
   const known = new Set(list(before).map((problem) => problem.key));
   const seen = new Set<string>();
   return list(after).filter(({ key }) => !known.has(key) && !seen.has(key) && seen.add(key)).map(({ key, ...problem }) => problem);
@@ -106,18 +127,22 @@ function contents(root: string, edits: Edit[]): Map<string, string> {
   return texts;
 }
 
+/** Writes the plan. It stops before the first file unless Git can bring back every one of them. */
 export function apply(root: string, edits: Edit[]): void {
   const texts = contents(root, edits);
-  const dirty = changedInGit(root, [...texts.keys()]);
-  if (dirty) throw new Error(`these files have changes that are not committed, so nothing was written:\n${dirty}`);
+  const unsafe = [...texts.keys()].filter((file) => !cleanInGit(file)).map((file) => relative(root, file));
+  if (unsafe.length) throw new Error(`nothing was written. Commit these files first, so that you can undo the change:\n  ${unsafe.join('\n  ')}`);
+  for (const file of texts.keys()) accessSync(file, constants.W_OK);
   for (const [file, text] of texts) writeFileSync(file, text);
 }
 
-function changedInGit(root: string, files: string[]): string {
+function cleanInGit(file: string): boolean {
+  const git = (...args: string[]) => execFileSync('git', [...args, '--', basename(file)], { cwd: dirname(file), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   try {
-    return execFileSync('git', ['status', '--porcelain', '--', ...files], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    git('ls-files', '--error-unmatch');
+    return git('status', '--porcelain') === '';
   } catch {
-    return ''; // not a Git repository
+    return false; // not in Git
   }
 }
 
