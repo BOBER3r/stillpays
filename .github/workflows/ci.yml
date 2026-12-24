@@ -1,0 +1,33 @@
+name: CI
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tool:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: { node: [22, 24] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ matrix.node }}', cache: npm }
+      - run: npm ci
+      - run: npm test
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install 1.95 --profile minimal && cargo +1.95 test --locked
+        working-directory: contracts/canary
+  # The sample app is broken on purpose, so the action has to fail on it.
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: sample
+        continue-on-error: true
+        uses: ./
+        with: { folder: examples/coffee-shop }
+      - run: test "${{ steps.sample.outcome }}" = failure
