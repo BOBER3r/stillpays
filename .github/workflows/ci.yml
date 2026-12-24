@@ -29,7 +29,7 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci && npm ci --prefix web
       - run: npx tsc -p web && npm run build --prefix web
-  # The sample app is broken on purpose, so the action has to fail on it.
+  # The sample app is broken on purpose. Code 1 means that the action found it, so a failed build or a dead network does not pass.
   action:
     runs-on: ubuntu-latest
     steps:
@@ -38,4 +38,5 @@ jobs:
         continue-on-error: true
         uses: ./
         with: { folder: examples/coffee-shop }
-      - run: test "${{ steps.sample.outcome }}" = failure
+      - run: test "$CODE" = 1
+        env: { CODE: '${{ steps.sample.outputs.exit-code }}' }
