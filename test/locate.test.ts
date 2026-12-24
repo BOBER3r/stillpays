@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import { dirname, join } from 'node:path';
+import { realpathSync } from 'node:fs';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import type { Sdk } from '../src/live.js';
+import { locate } from '../src/locate.js';
+import { project } from './project.js';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const sdk: Sdk = { name: '@stellar/stellar-sdk', version: '17.5.0', dir: here };
+const find = (files: Record<string, string>, apis = ['RpcServer.getTransaction'], using = sdk) => {
+  const root = realpathSync(project(files));
+  return locate(root, root, using, new Set(apis)).map(({ file, line, sure }) => ({ file, line, sure }));
+};
+
+test('follows the server through another file, a class field and a parameter', () => {
+  const found = find({
+    'server.ts': `import { rpc } from '@stellar/stellar-sdk';\nexport const server = new rpc.Server('x');`,
+    'a.ts': `import { server as s } from './server';\nexport const read = (hash: string) => s.getTransaction(hash);`,
+    'b.ts': `import { rpc } from '@stellar/stellar-sdk';\nclass Shop {\n  private node = new rpc.Server('x');\n  read(h: string) { return this.node.getTransaction(h); }\n}`,
+    'c.js': `import { Server } from '@stellar/stellar-sdk/rpc';\nconst r = new Server('x');\nr.getTransaction('h');`,
+  });
+  assert.deepEqual(found.sort((x, y) => x.file.localeCompare(y.file)), [
+    { file: 'a.ts', line: 2, sure: true }, { file: 'b.ts', line: 4, sure: true }, { file: 'c.js', line: 3, sure: true },
+  ]);
+});
+
+test('ignores the same name on another object, in comments and in strings', () => {
+  assert.deepEqual(find({
+    'a.ts': `import { Keypair } from '@stellar/stellar-sdk';
+const solana = { getTransaction: (h: string) => h };
+solana.getTransaction(Keypair.random().publicKey());
+// server.getTransaction(hash)
+const text = 'server.getTransaction(hash)';`,
+  }), []);
+});
+
+test('marks a match as unsure when the type of the object is unknown', () => {
+  assert.deepEqual(find({
+    'a.ts': `import { Networks } from '@stellar/stellar-sdk';\nexport const read = (server: any) => server.getTransaction(Networks.TESTNET);`,
+  }), [{ file: 'a.ts', line: 2, sure: false }]);
+});
+
+test('does not guess from a name that any library could use', () => {
+  assert.deepEqual(find({
+    'a.ts': `import { Networks } from '@stellar/stellar-sdk';\nexport const open = (Other: any) => Other.from(Networks.TESTNET);`,
+  }, ['Client.from']), []);
+});
+
+test('uses the path aliases of the project', () => {
+  assert.deepEqual(find({
+    'tsconfig.json': `{ "compilerOptions": { "baseUrl": ".", "paths": { "@/*": ["./src/*"] } } }`,
+    'src/server.ts': `import { rpc } from '@stellar/stellar-sdk';\nexport const server = new rpc.Server('x');`,
+    'src/a.ts': `import { server } from '@/server';\nserver.getTransaction('h');`,
+  }), [{ file: 'src/a.ts', line: 2, sure: true }]);
+});
+
+test('tells RPC and Horizon apart in SDK 12, where both classes are called Server', () => {
+  const old = project({
+    'node_modules/@stellar/stellar-sdk/package.json': `{ "name": "@stellar/stellar-sdk", "version": "12.3.0", "types": "./lib/index.d.ts" }`,
+    'node_modules/@stellar/stellar-sdk/lib/index.d.ts': `export * as SorobanRpc from './rpc/server';\nexport * as Horizon from './horizon/server';`,
+    'node_modules/@stellar/stellar-sdk/lib/rpc/server.d.ts': `export declare class Server { constructor(url: string); getTransaction(h: string): Promise<{ status: string }>; }`,
+    'node_modules/@stellar/stellar-sdk/lib/horizon/server.d.ts': `export declare class Server { constructor(url: string); getTransaction(h: string): void; }`,
+  });
+  assert.deepEqual(find({
+    'a.ts': `import { SorobanRpc, Horizon } from '@stellar/stellar-sdk';
+new SorobanRpc.Server('x').getTransaction('h');
+new Horizon.Server('x').getTransaction('h');`,
+  }, ['RpcServer.getTransaction'], { ...sdk, version: '12.3.0', dir: realpathSync(old) }), [{ file: 'a.ts', line: 2, sure: true }]);
+});
+
+test('leaves out a package inside the folder that has its own SDK version', () => {
+  const code = `import { rpc } from '@stellar/stellar-sdk';\nnew rpc.Server('x').getTransaction('h');`;
+  const root = realpathSync(project({ 'a.ts': code, 'apps/web/b.ts': code }));
+  const found = locate(root, root, sdk, new Set(['RpcServer.getTransaction']), [root, join(root, 'apps/web')]);
+  assert.deepEqual(found.map((f) => f.file), ['a.ts']);
+});
+
+test('finds a removed event field on SDK events only', () => {
+  assert.deepEqual(find({
+    'a.ts': `import { rpc } from '@stellar/stellar-sdk';
+export const good = (r: rpc.Api.GetEventsResponse) => r.events.filter((e) => e.inSuccessfulContractCall);
+export const own = { inSuccessfulContractCall: true }.inSuccessfulContractCall;`,
+  }, ['EventResponse.inSuccessfulContractCall']), [{ file: 'a.ts', line: 2, sure: true }]);
+});
