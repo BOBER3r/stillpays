@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { Keypair } from '@stellar/stellar-sdk';
 import { runCanary, type CanaryRun } from './canary.js';
-import { fund, isNetworkError, NetworkProblem, rawRpc } from './network.js';
+import { fund, isNetworkError, NetworkProblem } from './network.js';
 import type { Check, ProbeInput, ProbeResult } from './probe.js';
 
 const run = promisify(execFile);
@@ -21,8 +21,17 @@ export interface LiveCheck { id: string; api: string[]; what: string; verdict: V
   field?: boolean }
 export interface LiveResult { sdk: Sdk; current: Sdk; payment?: ProbeResult['payment']; canary: CanaryRun; checks: LiveCheck[] }
 
-/** Installs one exact SDK version into a temp folder. Install scripts stay off, and the app's code is never run. */
+/** A version, a range or a tag such as `latest`. Never an address, a folder or another package's name. */
+const FROM_REGISTRY = /^(?!\.)(?!.*\.(tgz|tar))[\w\s.<>=^~|*+-]*$/i;
+
+/**
+ * Installs one SDK version from the npm registry into a temp folder, with install scripts off.
+ * The test then loads it, so a project must not be able to name any other code here.
+ */
 export async function installSdk(name: string, version: string, baseVersion?: string): Promise<Sdk> {
+  for (const asked of [version, baseVersion ?? '']) {
+    if (!FROM_REGISTRY.test(asked)) throw new Error(`this project uses "${asked}" for the SDK, which is not a version from the npm registry`);
+  }
   const dir = join(tmpdir(), 'stillworks', `${name}-${version}-${baseVersion ?? 'default'}`.replace(/[^\w.-]+/g, '_'));
   const manifest = join(dir, 'node_modules', name, 'package.json');
   const exact = /^\d+\.\d+\.\d+/.test(version);
@@ -57,7 +66,7 @@ async function probe(sdk: Sdk, canary: ProbeInput['canary']): Promise<ProbeResul
     const { stdout } = await run(process.execPath, [PROBE, JSON.stringify(input)], { timeout: 120_000, maxBuffer: 1 << 24 });
     return JSON.parse(stdout) as ProbeResult;
   } catch (error) {
-    return new Error(String((error as { stderr?: string }).stderr || (error as Error).message).trim().split('\n').find((line) => /Error/.test(line)) ?? 'the test process stopped');
+    return new Error(String((error as { stderr?: string }).stderr || (error as Error).message).trim().split('\n').find((line) => /^\w*(Error|Problem)\b.*:/.test(line)) ?? 'the test process stopped');
   }
 }
 
@@ -73,10 +82,8 @@ export function compare(own: Check[], current: Check[]): LiveCheck[] {
 /** Tests several SDK versions against one canary run. */
 export async function testLive(sdks: Sdk[]): Promise<LiveResult[]> {
   const current = currentSdk();
-  const start = (await rawRpc('getLatestLedger')).sequence as number;
   const canary = await runCanary();
-  const probeCanary = { ...canary, ledger: start };
-  const [reference, ...results] = await Promise.all([current, ...sdks].map((sdk) => probe(sdk, probeCanary)));
+  const [reference, ...results] = await Promise.all([current, ...sdks].map((sdk) => probe(sdk, canary)));
   if (reference instanceof Error) throw new NetworkProblem(`the current SDK could not finish the test either: ${reference.message}`);
   return sdks.map((sdk, i) => {
     const result = results[i]!;

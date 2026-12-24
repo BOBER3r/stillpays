@@ -15,7 +15,7 @@ const EFFECT: Record<string, string> = {
   'client-send': 'The call goes through, but the app gets an error instead of the result. A user may send it again.',
   client: 'The app cannot open contracts that accept the new W... addresses.',
   'latest-ledger': 'The app gets an error before it can read recent activity.',
-  events: 'The app misses contract events.',
+  events: 'The list fails as soon as one event involves a liquidity pool or a claimable balance. Lists of token transfers often hit this. Asking only for your own contract\'s events is usually fine.',
   'field-pagingToken': 'No error appears. The app gets undefined instead of a position, so it can read the same events again.',
   'field-inSuccessfulContractCall': 'No error appears. Upgrading does not fix this: a filter on this field now drops every event, so remove the condition.',
   transactions: 'The list fails as soon as it contains one new kind of transaction, from anyone.',

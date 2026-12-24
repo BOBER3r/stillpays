@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { compare, type LiveCheck } from '../src/live.js';
-import { isNetworkError } from '../src/network.js';
+import { isNetworkError, NetworkProblem } from '../src/network.js';
 import type { Check } from '../src/probe.js';
 import { worst } from '../src/report.js';
 
@@ -21,6 +21,7 @@ test('a network failure is not blamed on the app', () => {
   assert.deepEqual(verdicts(check({ ok: false, network: true }), [check({})]), ['untested']);
   assert.ok(isNetworkError(new TypeError('fetch failed')));
   assert.ok(isNetworkError(new Error('Request failed with status code 429')));
+  assert.ok(isNetworkError(new NetworkProblem('transaction 1a2b was not included within 40 seconds')));
   assert.ok(!isNetworkError(new Error('Bad union switch: 4')));
 });
 

@@ -3,8 +3,8 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
-import { finalStatus, HORIZON_URL, isNetworkError, PASSPHRASE, RPC_URL, sleep } from './network.js';
-import type { Shape } from './canary.js';
+import { HORIZON_URL, isNetworkError, outcome, PASSPHRASE, rawRpc, RPC_URL, sleep } from './network.js';
+import type { CanaryRun } from './canary.js';
 
 export interface ProbeInput {
   sdkDir: string;
@@ -12,7 +12,7 @@ export interface ProbeInput {
   payer: string;
   classicPayer: string;
   shop: string;
-  canary: { contractId: string; owner: string; shapes: Shape[]; ledger: number };
+  canary: CanaryRun;
 }
 
 /** `api` holds the SDK functions a check covers, as `Class.method`. The scanner looks for the same names. */
@@ -68,9 +68,10 @@ const draft = new S.TransactionBuilder(account, { fee: '1000000', networkPassphr
 const tx = await server.prepareTransaction(draft);
 tx.sign(payer);
 const sent = await server.sendTransaction(tx);
-const payment = { hash: sent.hash as string, status: await finalStatus(sent.hash) };
+const payment = { hash: sent.hash as string, status: (await outcome(sent.hash)).status };
 
-// 2. What an app does next.
+// 2. What an app does next. Lists start at the canary's ledgers, so the answer does not depend on strangers.
+const canaryLedgers = [...new Set(input.canary.shapes.map((shape) => shape.ledger))];
 const clientOptions = S.contract && {
   rpcUrl: RPC_URL, networkPassphrase: PASSPHRASE, publicKey: payer.publicKey(), ...S.contract.basicNodeSigner(payer, PASSPHRASE),
 };
@@ -98,26 +99,31 @@ const checks = await Promise.all([
     expect((await server.getLatestLedger()).sequence > 0, 'no sequence');
   }),
   check('events', ['RpcServer.getEvents'], 'list contract events', async () => {
-    const { events } = await server.getEvents({ startLedger: input.canary.ledger, filters: [{ type: 'contract' }], limit: 50 });
+    const filters = [{ type: 'contract', contractIds: [S.Asset.native().contractId(PASSPHRASE)] }];
+    const { events } = await server.getEvents({ startLedger: input.canary.eventLedger, filters, limit: 1000 });
     expect(events.length > 0, 'no events');
   }),
   ...REMOVED_FIELDS.map(async (field): Promise<Check> => ({
     ...await check(`field-${field}`, [`EventResponse.${field}`], `read ${field} from an event`, async () => {
       if (!typesMention(field)) return ABSENT;
-      const { events } = await server.getEvents({ startLedger: input.canary.ledger, filters: [{ type: 'contract' }], limit: 5 });
-      expect(events[0][field] !== undefined, 'the network no longer sends it, so it is always undefined');
+      const { events } = await rawRpc('getEvents', { startLedger: input.canary.eventLedger, filters: [{ type: 'contract' }], pagination: { limit: 1 } });
+      expect(field in events[0], 'the network no longer sends it, so it is always undefined');
     }),
     field: true,
   })),
   check('transactions', ['RpcServer.getTransactions'], 'list recent transactions', async () => {
     if (!server.getTransactions) return ABSENT;
-    const { transactions } = await server.getTransactions({ startLedger: input.canary.ledger, pagination: { limit: 200 } });
-    expect(transactions.length > 0, 'no transactions');
+    for (const startLedger of canaryLedgers) {
+      const { transactions } = await server.getTransactions({ startLedger, pagination: { limit: 200 } });
+      expect(transactions.length > 0, 'no transactions');
+    }
   }),
   check('ledgers', ['RpcServer.getLedgers'], 'list recent ledgers', async () => {
     if (!server.getLedgers) return ABSENT;
-    const { ledgers } = await server.getLedgers({ startLedger: input.canary.ledger, pagination: { limit: 3 } });
-    expect(ledgers.length > 0, 'no ledgers');
+    for (const startLedger of canaryLedgers) {
+      const { ledgers } = await server.getLedgers({ startLedger, pagination: { limit: 1 } });
+      expect(ledgers.length > 0, 'no ledgers');
+    }
   }),
   check('contract-data', ['RpcServer.getContractData', 'RpcServer.getLedgerEntries'], 'read a contract\'s stored data', async () => {
     const key = S.xdr.ScVal.scvLedgerKeyContractInstance();

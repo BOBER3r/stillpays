@@ -6,13 +6,15 @@ export const PASSPHRASE = 'Test SDF Network ; September 2015';
 export const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /** The network or its limits got in the way. It says nothing about the SDK. */
-export class NetworkProblem extends Error {}
+export class NetworkProblem extends Error {
+  override name = 'NetworkProblem';
+}
 
-const NETWORK_ERROR = /fetch failed|ECONN|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|socket hang up|network error|timed? ?out|status code (429|5\d\d)|too many requests/i;
+const NETWORK_ERROR = /NetworkProblem|fetch failed|ECONN|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|socket hang up|network error|timed? ?out|status code (429|5\d\d)|too many requests/i;
 
 export function isNetworkError(error: unknown): boolean {
-  const e = error as { message?: string; code?: string; cause?: { code?: string } };
-  return NETWORK_ERROR.test([e?.message, e?.code, e?.cause?.code].join(' '));
+  const e = error as { name?: string; message?: string; code?: string; cause?: { code?: string } };
+  return NETWORK_ERROR.test([e?.name, e?.message, e?.code, e?.cause?.code].join(' '));
 }
 
 export async function rawRpc(method: string, params?: object): Promise<any> {
@@ -35,10 +37,10 @@ export async function rawRpc(method: string, params?: object): Promise<any> {
 }
 
 /** Waits until testnet itself reports the outcome of a transaction. */
-export async function finalStatus(hash: string): Promise<'SUCCESS' | 'FAILED'> {
+export async function outcome(hash: string): Promise<{ status: 'SUCCESS' | 'FAILED'; ledger: number }> {
   for (let i = 0; i < 40; i++) {
-    const { status } = await rawRpc('getTransaction', { hash });
-    if (status === 'SUCCESS' || status === 'FAILED') return status;
+    const { status, ledger } = await rawRpc('getTransaction', { hash });
+    if (status === 'SUCCESS' || status === 'FAILED') return { status, ledger };
     await sleep(1000);
   }
   throw new NetworkProblem(`transaction ${hash} was not included within 40 seconds`);
