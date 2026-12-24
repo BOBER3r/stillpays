@@ -69,5 +69,5 @@ function open(where: string, say: (text: string) => void): string {
 
 main().then((code) => { process.exitCode = code; }, (error: Error) => {
   console.error(`Could not test: ${error.message}`);
-  process.exitCode = 2;
+  process.exit(2); // without waiting for what is still running
 });

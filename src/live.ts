@@ -48,7 +48,9 @@ export async function installSdk(name: string, version: string, baseVersion?: st
     ...(baseVersion && { overrides: { '@stellar/stellar-base': baseVersion } }),
   }));
   try {
-    await run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--no-package-lock', '--loglevel=error'], { cwd: fresh, timeout: 120_000 });
+    await run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--no-package-lock', '--loglevel=error',
+      '--fetch-retries=3', '--fetch-retry-mintimeout=1000', '--fetch-retry-maxtimeout=5000'], // npm's own pauses last over a minute
+    { cwd: fresh, timeout: 120_000 });
     const dir = folder(installed(fresh).version);
     if (!existsSync(dir)) renameSync(fresh, dir);
     return installed(dir);
@@ -110,11 +112,11 @@ export async function testLive(installs: Promise<Sdk>[], say: (text: string) => 
   const making = runCanary();
   making.then(() => say('  made one transaction of each new kind'), () => {});
   const test = (sdk: Sdk) => probe(sdk, making, ({ version }) => say(`  SDK ${version} paid 25 test XLM`));
-  const [reference, ...results] = await Promise.all([
+  const [canary, reference, ...results] = await Promise.all([
+    making, // without it there is nothing to test, so its failure ends the run
     test(current),
     ...installs.map((install) => install.then(async (sdk) => ({ sdk, ...await test(sdk) })).catch((error: Error) => error)),
   ]);
-  const canary = await making;
   const failed = reference.checks.find((check) => check.id === 'payment' && !check.ok);
   if (failed) throw new NetworkProblem(`the current SDK could not finish the test either: ${failed.error}`);
   return results.map((result) => result instanceof Error
