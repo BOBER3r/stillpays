@@ -6,10 +6,12 @@ const EXPLORER = 'https://stellar.expert/explorer/testnet';
 
 /** What a user of the app notices. */
 const EFFECT: Record<string, string> = {
-  payment: 'The app cannot send a payment.',
+  payment: 'The app cannot send a contract call or a payment through RPC.',
   'own-result': 'The payment goes through, but the app gets an error instead of the result. A user may pay again.',
   'client-send': 'The call goes through, but the app gets an error instead of the result. A user may send it again.',
   client: 'The app cannot open contracts that accept the new W... addresses.',
+  account: 'The app cannot load an account through RPC.',
+  airdrop: 'The faucet creates the account, but the app gets an error. Only testnet has a faucet.',
   'latest-ledger': 'The app gets an error before it can read recent activity.',
   events: 'The list fails as soon as one event involves a liquidity pool or a claimable balance. Lists of token transfers often hit this. Asking only for your own contract\'s events is usually fine.',
   'field-pagingToken': 'No error appears. The app gets undefined instead of a position, so it can read the same events again.',
@@ -23,6 +25,7 @@ const EFFECT: Record<string, string> = {
   'read-muxed': 'The app gets an error when a payment uses a W... address.',
   'read-delegated': 'The app gets an error when a smart account pays with a delegate\'s approval.',
   'read-shared': 'The app gets an error when a contract is created with shared code.',
+  'open-transaction': 'Opening a transaction from someone else fails if it uses one of the new kinds. Check this if the app is a wallet, a relay or takes transactions from another service. Transactions that the app built itself are fine.',
 };
 
 /** From the SDK's RELEASE_POLICY.md. */
@@ -32,7 +35,7 @@ const SHOWN = 8;
 export function render(raw: Report, color: boolean, fixed = false): string {
   // File names and code come from the project. Control characters in them could fake or hide output.
   const report: Report = JSON.parse(JSON.stringify(raw), (_, value) => typeof value === 'string' ? value.replace(/[\x00-\x1f\x7f-\x9f]/g, ' ') : value);
-  const { target, folder, state, problem, live, findings, unreadable, upgrade } = report;
+  const { target, folder, state, problem, live, findings, unreadable, upgrade, alsoUsed } = report;
   const paint = (code: number) => (text: string) => (color ? `\x1b[${code}m${text}\x1b[0m` : text);
   const [red, green, yellow, bold, dim] = [paint(31), paint(32), paint(33), paint(1), paint(2)];
   const at = (file: string, line: number, text: string) => `    ${bold(`${file}:${line}`)}  ${text}`;
@@ -42,10 +45,11 @@ export function render(raw: Report, color: boolean, fixed = false): string {
   const failed = live.checks.filter((check) => check.verdict !== 'works');
   const headline: Record<State, string> = {
     broken: `${red('BROKEN')}  ${bold(folder)} uses functions that fail on ${sdk}`,
-    risk: `${yellow('AT RISK')}  ${bold(folder)} uses functions that fail on ${sdk} for some data`,
+    risk: `${yellow('AT RISK')}  ${bold(folder)} uses functions that fail on ${sdk} as soon as the data holds something new`,
     unclear: `${yellow('CHECK BY HAND')}  ${bold(folder)} may use functions that fail on ${sdk}`,
-    untested: `${yellow('COULD NOT TEST')}  ${bold(folder)}: the test did not finish. Run it again.`,
-    works: `${green('WORKS')}  ${bold(folder)} ${failed.length ? `uses nothing that fails on ${sdk}` : `is on ${sdk}, which passed every check`}`,
+    untested: `${yellow('COULD NOT TEST')}  ${bold(folder)}: ${live.checks[0]?.verdict === 'broken'
+      ? `${sdk} could not send the test payment, so the rest was not tried` : 'the test did not finish. Run it again.'}`,
+    works: `${green('WORKS')}  ${bold(folder)} ${failed.length ? `uses nothing that failed on ${sdk}` : `is on ${sdk}, which passed every check`}`,
   };
   const out = [headline[state]];
 
@@ -54,10 +58,13 @@ export function render(raw: Report, color: boolean, fixed = false): string {
     out.push('', `  ${check.verdict === 'untested' ? `Not tested: ${check.what}` : EFFECT[check.id] ?? check.what}`);
     for (const { file, line, code, sure } of group) out.push(at(file, line, dim(code) + (sure ? '' : yellow('  (check by hand: type unknown)'))));
   }
-  if (unreadable.length && state !== 'works') out.push('', '  Uses the SDK, but Stillworks cannot read this kind of file:', ...unreadable.map((file) => `    ${bold(file)}`));
+  if (unreadable.length && state !== 'works') out.push('', '  May use the SDK, but Stillworks cannot read this kind of file:', ...unreadable.map((file) => `    ${bold(file)}`));
+
+  if (alsoUsed.length) out.push('', `  Also used, and not covered by any check: ${alsoUsed.join(', ')}`);
+  if (target.usedBy) out.push('', '  Not checked, because these get the SDK through this package:', ...limited(target.usedBy.map((dir) => `    ${bold(dir)}`)));
 
   if (upgrade) {
-    out.push('', `  Fix: upgrade to ${bold(upgrade.version)}, the smallest version that passed every check ${dim(`(${SUPPORT[parseInt(upgrade.version)]})`)}`);
+    out.push('', `  Fix: upgrade to ${bold(upgrade.version)}. It passed every check ${dim(`(${SUPPORT[parseInt(upgrade.version)]})`)}`);
     out.push(`  ${fixed ? 'Changed' : 'Stillworks can change'} ${count(upgrade.edits.length, 'line')}:`);
     out.push(...limited(upgrade.edits.map(({ file, line, from, to }) => at(file, line, `${red(from)} -> ${green(to)}`))));
     if (upgrade.left.length) out.push(`  Left for you, ${count(upgrade.left.length, 'line')}:`, ...limited(upgrade.left.map(({ file, line, message }) => at(file, line, dim(message)))));

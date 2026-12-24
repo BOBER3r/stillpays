@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { accessSync, constants, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
 import ts from 'typescript';
+import { parse } from 'yaml';
 import type { Target } from './detect.js';
 import type { Sdk } from './live.js';
 import { type App, createProgram, memberOf, sdkApi } from './locate.js';
@@ -16,30 +17,32 @@ export interface Upgrade { version: string; edits: Edit[]; left: Problem[] }
 
 export function planUpgrade({ root, files, program, sdk: own, unreadable }: App, target: Target, next: Sdk): Upgrade {
   const inApp = new Set(files);
+  const byHand = [...pins(root, target), ...unreadable.map((file) => ({ file, line: 1, message: 'Uses the SDK, but Stillworks cannot check this kind of file.' }))];
+  // With both package names listed, changed imports would use the other entry, which was not tested.
+  if (listsBoth(target)) return { version: next.version, edits: [], left: byHand };
   const edits = [
     ...manifestEdits(root, target, next.version),
     ...program.getSourceFiles().filter((s) => inApp.has(s.fileName)).flatMap((s) => codeEdits(root, s, program.getTypeChecker(), own)),
   ];
   const after = createProgram(target.dir, next, files, contents(root, edits));
-  return { version: next.version, edits, left: [
-    ...pins(root, target),
-    ...unreadable.map((file) => ({ file, line: 1, message: 'Uses the SDK, but Stillworks cannot check this kind of file.' })),
-    ...newProblems(root, inApp, program, after),
-  ] };
+  return { version: next.version, edits, left: [...byHand, ...newProblems(root, inApp, program, after)] };
 }
+
+const listsBoth = ({ name, dir }: Target) => name !== NEW_NAME && readFileSync(join(dir, 'package.json'), 'utf8').includes(`"${NEW_NAME}"`);
 
 function manifestEdits(root: string, target: Target, version: string): Edit[] {
   const path = join(target.dir, 'package.json');
   const text = readFileSync(path, 'utf8');
-  if (target.name !== NEW_NAME && text.includes(`"${NEW_NAME}"`)) return []; // see `pins`
-  const entry = new RegExp(`"${target.name}"(\\s*:\\s*)"${escape(target.range)}"`, 'g');
+  const entry = new RegExp(`"${escape(target.name)}"(\\s*:\\s*)"${escape(target.range)}"`, 'g');
   return [...text.matchAll(entry)].map((match) =>
     edit(root, path, text, match.index, match[0], `"${NEW_NAME}"${match[1]}"^${version}"`));
 }
 
-/** Entries in package.json that Stillworks leaves alone, although they can stop the upgrade. */
+const NAMES_SDK = /"[^"]*stellar-(sdk|base)[^"]*":/;
+
+/** Entries that Stillworks leaves alone, although they can stop the upgrade. */
 function pins(root: string, target: Target): Problem[] {
-  return [...new Set([root, target.dir])].map((dir) => join(dir, 'package.json')).filter(existsSync).flatMap((path) => {
+  const inManifests = [...new Set([root, target.dir])].map((dir) => join(dir, 'package.json')).filter(existsSync).flatMap((path) => {
     const text = readFileSync(path, 'utf8');
     const manifest = JSON.parse(text);
     const problem = (key: string, message: string) => {
@@ -47,12 +50,17 @@ function pins(root: string, target: Target): Problem[] {
       return { file: relative(root, path), line: text.slice(0, at).split('\n').length, message };
     };
     return [
-      ...['overrides', 'resolutions', 'pnpm'].filter((key) => /"[^"]*stellar-(sdk|base)[^"]*":/.test(JSON.stringify(manifest[key] ?? '')))
+      ...['overrides', 'resolutions', 'pnpm'].filter((key) => NAMES_SDK.test(JSON.stringify(manifest[key] ?? '')))
         .map((key) => problem(key, `"${key}" pins the SDK or stellar-base. Change it to the new version, or remove it.`)),
-      ...(dirname(path) === target.dir && target.name !== NEW_NAME && text.includes(`"${NEW_NAME}"`)
+      ...(dirname(path) === target.dir && listsBoth(target)
         ? [problem(target.name, `${NEW_NAME} is already listed too. Remove ${target.name} and keep one.`)] : []),
     ];
   });
+  const file = 'pnpm-workspace.yaml';
+  const lines = existsSync(join(root, file)) ? readFileSync(join(root, file), 'utf8') : '';
+  if (!lines || !NAMES_SDK.test(JSON.stringify(parse(lines)?.overrides ?? ''))) return inManifests;
+  return [...inManifests, { file, line: lines.split('\n').findIndex((line) => line.startsWith('overrides')) + 1,
+    message: '"overrides" pins the SDK or stellar-base. Change it to the new version, or remove it.' }];
 }
 
 function codeEdits(root: string, source: ts.SourceFile, checker: ts.TypeChecker, own: Sdk): Edit[] {
@@ -136,8 +144,11 @@ export function apply(root: string, edits: Edit[]): void {
   for (const [file, text] of texts) writeFileSync(file, text);
 }
 
+/** A folder of settings that a project brings along must not make Git run a command. */
+const SAFE_GIT = ['-c', 'safe.bareRepository=explicit', '-c', 'core.fsmonitor=false'];
+
 function cleanInGit(file: string): boolean {
-  const git = (...args: string[]) => execFileSync('git', [...args, '--', basename(file)], { cwd: dirname(file), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  const git = (...args: string[]) => execFileSync('git', [...SAFE_GIT, ...args, '--', basename(file)], { cwd: dirname(file), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   try {
     git('ls-files', '--error-unmatch');
     return git('status', '--porcelain') === '';

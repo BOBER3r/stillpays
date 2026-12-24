@@ -24,6 +24,8 @@ export interface LiveCheck { id: string; api: string[]; what: string; verdict: V
   field?: boolean }
 export interface LiveResult { sdk: Sdk; current: Sdk; paid?: string; canary: CanaryRun; checks: LiveCheck[] }
 
+/** Also becomes a folder name, so it must not be a path. */
+const PACKAGE_NAME = /^(@[a-z\d][\w.-]*\/)?[a-z\d][\w.-]*$/i;
 /** A version, a range or a tag such as `latest`. Never an address, a folder or another package's name. */
 const FROM_REGISTRY = /^(?!\.)(?!.*\.(tgz|tar))[\w\s.<>=^~|*+-]*$/i;
 
@@ -33,6 +35,7 @@ const FROM_REGISTRY = /^(?!\.)(?!.*\.(tgz|tar))[\w\s.<>=^~|*+-]*$/i;
  * `source` is the package behind an `npm:` alias.
  */
 export async function installSdk(name: string, version: string, baseVersion?: string, source = name): Promise<Sdk> {
+  if (!PACKAGE_NAME.test(name)) throw new Error(`"${name}" is not a package name`);
   for (const asked of [version, baseVersion ?? '']) {
     if (!FROM_REGISTRY.test(asked)) throw new Error(`this project uses "${asked}" for the SDK, which is not a version from the npm registry`);
   }
@@ -91,7 +94,7 @@ async function probe(sdk: Sdk, canary: Promise<CanaryRun>, onPaid: (sdk: Sdk) =>
   const result: ProbeLine = {};
   for await (const line of createInterface({ input: child.stdout })) {
     Object.assign(result, JSON.parse(line));
-    if (!result.checks) onPaid(sdk);
+    if (result.paid && !result.checks) onPaid(sdk);
   }
   const reason = problem.split('\n').find((line) => /^\w*(Error|Problem)\b.*:/.test(line)) ?? 'it stopped without a result';
   return { paid: result.paid, checks: result.checks ?? [{ id: 'payment', api: ['RpcServer.sendTransaction'], what: 'run the test', ok: false, error: reason, network: true }] };

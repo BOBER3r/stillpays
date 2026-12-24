@@ -11,7 +11,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const sdk: Sdk = { name: '@stellar/stellar-sdk', version: '17.5.0', dir: here };
 const find = (files: Record<string, string>, apis = ['RpcServer.getTransaction'], using = sdk) => {
   const root = realpathSync(project(files));
-  return locate(openApp(root, root, using), new Set(apis)).map(({ file, line, sure }) => ({ file, line, sure }));
+  return locate(openApp(root, root, using), new Set(apis)).findings.map(({ file, line, sure }) => ({ file, line, sure }));
 };
 
 test('follows the server through another file, a class field and a parameter', () => {
@@ -47,6 +47,49 @@ test('sees a call in brackets, and one in a helper that never names the SDK', ()
     'a.ts': `import { rpc } from '@stellar/stellar-sdk';\nnew rpc.Server('x')['getTransaction']('h');`,
     'wait.js': `export const wait = (server, hash) => server.getTransaction(hash);`,
   }), [{ file: 'a.ts', line: 2, sure: true }, { file: 'wait.js', line: 1, sure: false }]);
+});
+
+test('asks for a check by hand when the app hides the server behind an interface of its own', () => {
+  assert.deepEqual(find({
+    'a.ts': `import { rpc } from '@stellar/stellar-sdk';
+interface Chain { getTransaction(hash: string): Promise<{ status: string }> }
+export const read = (chain: Chain) => chain.getTransaction('h');
+export const chain: Chain = new rpc.Server('x');`,
+    'orders.ts': `interface Orders { getTransaction(id: string): Promise<{ total: number }> }
+export const total = (orders: Orders) => orders.getTransaction('1');`,
+  }), [{ file: 'a.ts', line: 3, sure: false }]);
+});
+
+test('finds functions that older SDKs take from stellar-base', () => {
+  const old = project({
+    'node_modules/@stellar/stellar-sdk/package.json': `{ "name": "@stellar/stellar-sdk", "version": "13.3.0", "types": "./index.d.ts" }`,
+    'node_modules/@stellar/stellar-sdk/index.d.ts': `export * from '@stellar/stellar-base';`,
+    'node_modules/@stellar/stellar-base/package.json': `{ "name": "@stellar/stellar-base", "version": "13.1.0", "types": "./index.d.ts" }`,
+    'node_modules/@stellar/stellar-base/index.d.ts': `export class TransactionBuilder { static fromXDR(xdr: string, network: string): object }\nexport class Memo { static fromXDR(xdr: string): Memo }`,
+  });
+  const code = { 'a.ts': `import { Memo, TransactionBuilder } from '@stellar/stellar-sdk';\nMemo.fromXDR('x');\nTransactionBuilder.fromXDR('x', 'n');` };
+  assert.deepEqual(find(code, ['TransactionBuilder.fromXDR'], { ...sdk, version: '13.3.0', dir: realpathSync(old) }), [{ file: 'a.ts', line: 3, sure: true }]);
+  assert.deepEqual(find(code, ['TransactionBuilder.fromXDR']), [{ file: 'a.ts', line: 3, sure: true }]);
+});
+
+test('reads the app\'s own code in src/build, but not what a build wrote', () => {
+  const code = `import { rpc } from '@stellar/stellar-sdk';\nnew rpc.Server('x').getTransaction('h');`;
+  assert.deepEqual(find({ 'src/build/a.ts': code, 'build/b.js': code, 'dist/c.js': code }), [{ file: 'src/build/a.ts', line: 2, sure: true }]);
+});
+
+test('lists a Vue file that calls a failed function without naming the SDK', () => {
+  const root = realpathSync(project({
+    'Pay.vue': `<script>import { server } from './stellar'; server.getTransaction('h')</script>`,
+    'Menu.vue': `<script>server.from('h')</script>`,
+  }));
+  assert.deepEqual(openApp(root, root, sdk, [], new Set(['RpcServer.getTransaction', 'Client.from'])).unreadable, ['Pay.vue']);
+});
+
+test('names the network functions that the app calls and no check covers', () => {
+  const root = realpathSync(project({
+    'a.ts': `import { Keypair, rpc } from '@stellar/stellar-sdk';\nconst s = new rpc.Server('x');\ns.getFeeStats(); s.getHealth(); s.getLatestLedger(); Keypair.random();`,
+  }));
+  assert.deepEqual(locate(openApp(root, root, sdk), new Set(), new Set(['RpcServer.getLatestLedger'])).alsoUsed, ['RpcServer.getFeeStats', 'RpcServer.getHealth']);
 });
 
 test('does not guess from a name that any library could use', () => {
@@ -89,7 +132,7 @@ new Horizon.Server('x').getTransaction('h');`,
 test('leaves out a package inside the folder that has its own SDK version', () => {
   const code = `import { rpc } from '@stellar/stellar-sdk';\nnew rpc.Server('x').getTransaction('h');`;
   const root = realpathSync(project({ 'a.ts': code, 'apps/web/b.ts': code }));
-  const found = locate(openApp(root, root, sdk, [root, join(root, 'apps/web')]), new Set(['RpcServer.getTransaction']));
+  const found = locate(openApp(root, root, sdk, [root, join(root, 'apps/web')]), new Set(['RpcServer.getTransaction'])).findings;
   assert.deepEqual(found.map((f) => f.file), ['a.ts']);
 });
 

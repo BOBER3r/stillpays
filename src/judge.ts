@@ -8,8 +8,8 @@ import { type Finding, locate, openApp } from './locate.js';
 /**
  * broken: a line in the app uses something that always fails.
  * risk: a line uses something that fails on some data, such as a new kind of transaction.
- * unclear: lines or files that use the SDK and that the type check cannot follow.
- * untested: the network got in the way.
+ * unclear: it depends on something that the type check cannot see, such as who made a transaction.
+ * untested: the test did not finish.
  */
 export type State = 'broken' | 'risk' | 'unclear' | 'untested' | 'works';
 export interface Report {
@@ -21,11 +21,15 @@ export interface Report {
   live?: LiveResult;
   findings: Finding[];
   unreadable: string[];
+  /** SDK functions that the app calls and that no check tries. */
+  alsoUsed: string[];
   upgrade?: Upgrade;
 }
 
 /** These checks fail only when the data holds something new. */
 const DEPENDS_ON_DATA = new Set(['client', 'events', 'transactions', 'ledgers', 'read-muxed', 'read-delegated', 'read-shared']);
+/** This one fails only on a new kind of transaction that someone else made. Most apps open only their own. */
+const DEPENDS_ON_ORIGIN = 'open-transaction';
 const FIELD_WITHOUT_FIX = 'EventResponse.inSuccessfulContractCall';
 
 /** The most serious check that did not pass for a function. Checks are listed from most to least serious. */
@@ -36,25 +40,27 @@ export const worst = (checks: LiveCheck[], api: string) =>
 export function stateOf(checks: LiveCheck[], findings: Finding[], unreadable: string[]): State {
   const hit = (sure: boolean) => findings.filter((finding) => finding.sure === sure).map((finding) => worst(checks, finding.api)!);
   const failed = hit(true).filter((check) => check.verdict === 'broken');
-  if (failed.some((check) => !DEPENDS_ON_DATA.has(check.id))) return 'broken';
-  if (failed.length) return 'risk';
+  const [byOrigin, certain] = [failed.filter((check) => check.id === DEPENDS_ON_ORIGIN), failed.filter((check) => check.id !== DEPENDS_ON_ORIGIN)];
+  if (certain.some((check) => !DEPENDS_ON_DATA.has(check.id))) return 'broken';
+  if (certain.length) return 'risk';
   // Without the payment nothing after it was tried.
-  if (hit(true).length || checks.some((check) => check.id === 'payment' && check.verdict === 'untested')) return 'untested';
-  if (hit(false).length || (unreadable.length && checks.some((check) => check.verdict !== 'works'))) return 'unclear';
+  if (hit(true).length > failed.length || checks.some((check) => check.id === 'payment' && check.verdict !== 'works')) return 'untested';
+  if (byOrigin.length || hit(false).length || (unreadable.length && checks.some((check) => check.verdict !== 'works'))) return 'unclear';
   return 'works';
 }
 
 /** `smallest` is the result for the oldest supported SDK, or an error if it could not be tested. */
 export function judge(root: string, target: Target, live: LiveResult | Error, smallest: LiveResult | Error, nested: string[]): Report {
-  const base = { target, folder: relative(root, target.dir) || basename(root), findings: [], unreadable: [] };
+  const base = { target, folder: relative(root, target.dir) || basename(root), findings: [], unreadable: [], alsoUsed: [] };
   if (live instanceof Error) return { ...base, state: 'untested', problem: live.message };
 
-  const app = openApp(root, target.dir, live.sdk, nested);
-  const findings = locate(app, new Set(live.checks.filter((check) => check.verdict !== 'works').flatMap((check) => check.api)));
+  const failed = new Set(live.checks.filter((check) => check.verdict !== 'works').flatMap((check) => check.api));
+  const app = openApp(root, target.dir, live.sdk, nested, failed);
+  const { findings, alsoUsed } = locate(app, failed, new Set(live.checks.flatMap((check) => check.api)));
   // A removed field only matters to an app that reads it.
   const checks = live.checks.filter((check) => !check.field || findings.some((finding) => check.api.includes(finding.api)));
   const state = stateOf(checks, findings, app.unreadable);
-  const report: Report = { ...base, state, live: { ...live, checks }, findings, unreadable: app.unreadable };
+  const report: Report = { ...base, state, live: { ...live, checks }, findings, unreadable: app.unreadable, alsoUsed };
 
   const upgradeHelps = findings.some((finding) => finding.api !== FIELD_WITHOUT_FIX) || app.unreadable.length > 0;
   const next = nextSdk(live, smallest);

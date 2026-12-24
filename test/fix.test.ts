@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync, realpathSync, renameSync, rmdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -115,4 +116,31 @@ test('writes nothing outside Git, where the change could not be undone', () => {
   const { root, plan, read } = upgrade({}, NAME, false);
   assert.throws(() => apply(root, plan.edits), /Commit these files first/);
   assert.match(read('package.json'), /\^12\.0\.0/);
+});
+
+test('with both package names listed it changes nothing, because the other entry was not tested', () => {
+  const { plan } = upgrade({
+    'package.json': `{ "dependencies": { "stellar-sdk": "^12.0.0", "${NAME}": "^17.0.0" } }`,
+    'a.ts': `import { rpc } from 'stellar-sdk';\nnew rpc.Server('x').events();`,
+  }, 'stellar-sdk');
+  assert.deepEqual(plan.edits, []);
+  assert.match(plan.left[0]!.message, /already listed too/);
+});
+
+test('lists a version pinned in pnpm-workspace.yaml', () => {
+  const { plan } = upgrade({ 'pnpm-workspace.yaml': `packages: ['.']\noverrides:\n  '${NAME}': 12.3.0\n` });
+  assert.deepEqual(plan.left.map(({ file, line }) => `${file}:${line}`), ['pnpm-workspace.yaml:2']);
+});
+
+test('a second Git folder hidden in the project cannot run a command', () => {
+  const root = realpathSync(project({ 'pkg/package.json': `{ "dependencies": { "${NAME}": "^12.0.0" } }` }));
+  const [pkg, marker] = [join(root, 'pkg'), join(root, 'RAN')];
+  commit(pkg);
+  for (const [key, value] of [['core.worktree', pkg], ['core.fsmonitor', `touch '${marker}' #`]]) execFileSync('git', ['config', key!, value!], { cwd: pkg });
+  for (const entry of readdirSync(join(pkg, '.git'))) renameSync(join(pkg, '.git', entry), join(pkg, entry));
+  rmdirSync(join(pkg, '.git'));
+  commit(root);
+  const target: Target = { dir: pkg, name: NAME, source: NAME, range: '^12.0.0', version: '12.3.0' };
+  assert.throws(() => apply(root, planUpgrade(openApp(root, pkg, oldSdk()), target, next).edits), /nothing was written/);
+  assert.equal(existsSync(marker), false);
 });

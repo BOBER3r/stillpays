@@ -13,6 +13,7 @@ const dir = dirname(fileURLToPath(import.meta.url));
 const checks = (failing: Record<string, LiveCheck['verdict']>): LiveCheck[] => ([
   ['payment', 'RpcServer.sendTransaction'], ['own-result', 'RpcServer.getTransaction'], ['latest-ledger', 'RpcServer.getLatestLedger'],
   ['field-inSuccessfulContractCall', 'EventResponse.inSuccessfulContractCall'], ['read-muxed', 'RpcServer.getTransaction'],
+  ['open-transaction', 'TransactionBuilder.fromXDR'],
 ] as const).map(([id, api]) => ({
   id, api: [api], what: id, verdict: failing[id] ?? 'works', ...(failing[id] && { error: 'Bad union switch: 4' }), ...(id.startsWith('field') && { field: true }),
 }));
@@ -42,7 +43,7 @@ test('broken: the app calls a function that always fails', () => {
 test('works: the SDK fails checks, but the app does not use those functions', () => {
   const found = report(`import { Keypair } from '${NAME}';\nKeypair.random();`, old);
   assert.deepEqual([found.state, found.upgrade, exitCode([found])], ['works', undefined, 0]);
-  assert.match(render(found, false), /^WORKS .*uses nothing that fails on SDK 13\.3\.0/);
+  assert.match(render(found, false), /^WORKS .*uses nothing that failed on SDK 13\.3\.0/);
 });
 
 test('risk: the function fails only on new kinds of transactions', () => {
@@ -95,4 +96,33 @@ test('a removed field that no upgrade brings back gets no upgrade', () => {
 test('control characters from a project never reach the terminal', () => {
   const found = report(`import { rpc } from '${NAME}';\nnew rpc.Server('x').getTransaction('\x1b[2J\x07');`, old);
   assert.doesNotMatch(render(found, false), /[\x00-\x09\x0b-\x1f]/);
+});
+
+test('never works when the test payment failed, because nothing after it was tried', () => {
+  for (const payment of ['broken', 'untested'] as const) {
+    const live = { ...result('11.2.2'), checks: checks({ payment }).slice(0, 1) };
+    const found = report(PAY, live);
+    assert.deepEqual([found.state, exitCode([found])], ['untested', 2], payment);
+  }
+  const broken = report(PAY, { ...result('11.2.2'), checks: checks({ payment: 'broken' }).slice(0, 1) });
+  assert.match(render(broken, false), /^COULD NOT TEST .*SDK 11\.2\.2 could not send the test payment/);
+});
+
+test('unclear: the app opens transactions, and only someone else\'s could fail', () => {
+  const open = `import { TransactionBuilder } from '${NAME}';\nexport const read = (xdr: string) => TransactionBuilder.fromXDR(xdr, 'n');`;
+  const live = result('14.6.1', { 'open-transaction': 'broken', 'read-muxed': 'broken' });
+  const found = report(open, live);
+  assert.deepEqual([found.state, found.upgrade?.version, exitCode([found])], ['unclear', '16.4.1', 2]);
+  assert.match(render(found, false), /wallet, a relay/);
+  assert.equal(report(`${open}\n${PAY.split('\n')[1]!.replace('read', 'result')}\nimport { rpc } from '${NAME}';`, live).state, 'risk');
+});
+
+test('says what is left to do, and what it did not look at', () => {
+  const found = report(PAY.replace('getTransaction(h)', 'getTransaction(h);\nnew rpc.Server(1).getFeeStats()'), old);
+  found.target.usedBy = ['apps/web'];
+  found.upgrade!.left = [{ file: 'a.ts', line: 9, message: 'gone is gone' }];
+  const text = render(found, false);
+  assert.match(text, /Left for you, 1 line:\n\s+a\.ts:9 {2}gone is gone/);
+  assert.match(text, /not covered by any check: RpcServer\.getFeeStats/);
+  assert.match(text, /get the SDK through this package:\n\s+apps\/web/);
 });

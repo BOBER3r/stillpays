@@ -5,8 +5,12 @@ import { parse } from 'yaml';
 
 const SDK_NAMES = ['@stellar/stellar-sdk', 'stellar-sdk'];
 const BASE = '@stellar/stellar-base';
-const SKIP = new Set(['node_modules', 'dist', 'build', 'out', 'target', 'coverage', 'vendor']);
-const LOCKFILES = { 'package-lock.json': npm, 'pnpm-lock.yaml': pnpm, 'yarn.lock': yarn, 'bun.lock': bun } as const;
+/** Folders that tools write to. Inside `src` the same names hold the app's own code. */
+const OUTPUT = new Set(['dist', 'build', 'out', 'target', 'coverage', 'vendor']);
+const LOCKFILES = [
+  ['npm', 'package-lock.json', npm], ['pnpm', 'pnpm-lock.yaml', pnpm], ['yarn', 'yarn.lock', yarn],
+  ['bun', 'bun.lock', bun], ['bun', 'bun.lockb', () => () => undefined], // the old binary format cannot be read
+] as const;
 
 export interface Target {
   /** Folder of the package.json that asks for the SDK. */
@@ -23,28 +27,41 @@ export interface Target {
   lockfile?: string;
   /** A lockfile that is there, but does not tell the version. */
   unread?: string;
+  /** Two lockfiles that name different versions, and nothing says which one is in use. */
+  conflict?: string;
+  /** Folders of packages that use the SDK only through this one. */
+  usedBy?: string[];
 }
 
-export function* walk(dir: string): Generator<string> {
+export function* walk(dir: string, inSource = false): Generator<string> {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.isDirectory()) {
-      if (!SKIP.has(entry.name) && !entry.name.startsWith('.')) yield* walk(join(dir, entry.name));
+      if (entry.name === 'node_modules' || entry.name.startsWith('.') || (!inSource && OUTPUT.has(entry.name))) continue;
+      yield* walk(join(dir, entry.name), inSource || entry.name === 'src');
     } else if (entry.isFile()) yield join(dir, entry.name);
   }
 }
 
 export function detect(root: string): Target[] {
   const targets: Target[] = [];
+  const packages: { dir: string; name?: string; asked: object }[] = [];
   for (const file of walk(root)) {
     if (!/[\\/]package\.json$/.test(file)) continue;
     const manifest = readJson(file);
     const asked = { ...manifest?.peerDependencies, ...manifest?.optionalDependencies, ...manifest?.devDependencies, ...manifest?.dependencies };
+    packages.push({ dir: dirname(file), name: manifest?.name, asked });
     for (const [name, range] of Object.entries(asked)) {
       if (typeof range !== 'string') continue;
       const alias = /^npm:(.+)@([^@]*)$/.exec(range);
       if (alias && SDK_NAMES.includes(alias[1]!)) targets.push(resolve(root, dirname(file), name, range, alias[1], alias[2]));
       else if (SDK_NAMES.includes(name)) targets.push(resolve(root, dirname(file), name, range));
     }
+  }
+  const direct = new Set(targets.map((target) => target.dir));
+  for (const target of targets) {
+    const name = packages.find(({ dir }) => dir === target.dir)?.name;
+    const users = packages.filter(({ dir, asked }) => name && name in asked && !direct.has(dir));
+    if (users.length) target.usedBy = users.map(({ dir }) => relative(root, dir) || '.');
   }
   return targets;
 }
@@ -54,18 +71,31 @@ const FOREIGN = /^(file|link|portal|patch|npm):|\//;
 
 function resolve(root: string, dir: string, name: string, range: string, source = name, version = range): Target {
   if (FOREIGN.test(version)) return { dir, name, source, range, version };
+  const base = { dir, name, source, range };
+  const manager = packageManager(root, dir);
   let unread: string | undefined;
   for (let at = dir; ; at = dirname(at)) {
-    for (const [lockfile, read] of Object.entries(LOCKFILES)) {
-      const path = join(at, lockfile);
-      if (!existsSync(path)) continue;
-      const lookup = read(readFileSync(path, 'utf8'), relative(at, dir).replaceAll('\\', '/'));
-      const locked = lookup(name, range);
-      if (locked) return { dir, name, source, range, version: locked, baseVersion: lookup(BASE, undefined, name), lockfile: relative(root, path) };
-      unread ??= relative(root, path);
+    const present = LOCKFILES.filter(([, file]) => existsSync(join(at, file)));
+    const inUse = present.filter(([tool]) => tool === manager);
+    const found = (inUse.length ? inUse : present).map(([, file, read]) => {
+      const lookup: Lookup = read(readFileSync(join(at, file), 'utf8'), relative(at, dir).replaceAll('\\', '/'));
+      return { lockfile: relative(root, join(at, file)), version: lookup(name, range), baseVersion: lookup(BASE, undefined, name) };
+    });
+    const [first, ...others] = found.filter((entry) => entry.version);
+    if (first && others.some((other) => other.version !== first.version)) {
+      return { ...base, version, conflict: [first, ...others].map((entry) => `${entry.lockfile} has ${entry.version}`).join(', ') };
     }
-    if (existsSync(join(at, 'bun.lockb'))) unread ??= relative(root, join(at, 'bun.lockb'));
-    if (at === root) return { dir, name, source, range, version, unread };
+    if (first) return { ...base, version: first.version!, baseVersion: first.baseVersion, lockfile: first.lockfile };
+    unread ??= found[0]?.lockfile;
+    if (at === root) return { ...base, version, unread };
+  }
+}
+
+/** The tool that the nearest `packageManager` field names, such as `pnpm`. */
+function packageManager(root: string, dir: string): string | undefined {
+  for (let at = dir; ; at = dirname(at)) {
+    const named = /^\w+/.exec(readJson(join(at, 'package.json'))?.packageManager ?? '')?.[0];
+    if (named || at === root) return named;
   }
 }
 

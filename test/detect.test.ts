@@ -126,3 +126,43 @@ test('without a lockfile it keeps the range and says so', () => {
 test('ignores installed packages and projects without the SDK', () => {
   assert.deepEqual(detect(project({ 'package.json': {}, 'node_modules/x/package.json': app })), []);
 });
+
+const twoLocks = {
+  'pnpm-lock.yaml': `importers:\n  .:\n    dependencies:\n      '${SDK}':\n        specifier: ^13.0.0\n        version: 13.3.0\n`,
+  'package-lock.json': { packages: { [`node_modules/${SDK}`]: { version: '17.5.0' } } },
+};
+
+test('two lockfiles that disagree: it does not pick one', () => {
+  const [found] = detect(project({ 'package.json': app, ...twoLocks }));
+  assert.equal(found?.conflict, 'package-lock.json has 17.5.0, pnpm-lock.yaml has 13.3.0');
+});
+
+test('two lockfiles: the packageManager field decides, also from a folder above', () => {
+  const named = { ...app, packageManager: 'pnpm@9.0.0' };
+  const own = detect(project({ 'package.json': named, ...twoLocks }))[0];
+  const above = detect(project({ 'package.json': { packageManager: 'pnpm@9.0.0' }, 'web/package.json': app, 'web/pnpm-lock.yaml': twoLocks['pnpm-lock.yaml'], 'web/package-lock.json': twoLocks['package-lock.json'] }))[0];
+  for (const found of [own, above]) assert.deepEqual([found?.version, found?.conflict], ['13.3.0', undefined]);
+});
+
+test('two lockfiles that agree are fine', () => {
+  const same = { packages: { [`node_modules/${SDK}`]: { version: '13.3.0' } } };
+  assert.equal(detect(project({ 'package.json': app, ...twoLocks, 'package-lock.json': same }))[0]?.version, '13.3.0');
+});
+
+test('several locked versions and none for this range: it does not pick the first', () => {
+  const yarn = ['12.3.0', '13.3.0'].map((v) => `"${SDK}@${v}":\n  version "${v}"\n`).join('\n');
+  const pnpm = `packages:\n  '${SDK}@12.3.0': {}\n  '${SDK}@13.3.0': {}\n`;
+  for (const [file, text] of [['yarn.lock', yarn], ['pnpm-lock.yaml', pnpm]] as const) {
+    const [found] = detect(project({ 'package.json': app, [file]: text }));
+    assert.deepEqual([found?.version, found?.unread], ['^13.0.0', file]);
+  }
+});
+
+test('names the packages that get the SDK through another one', () => {
+  const found = detect(project({
+    'packages/stellar/package.json': { name: '@x/stellar', ...app },
+    'apps/web/package.json': { dependencies: { '@x/stellar': 'workspace:*' } },
+    'apps/docs/package.json': { dependencies: { react: '19' } },
+  }));
+  assert.deepEqual(found.map((target) => target.usedBy), [['apps/web']]);
+});

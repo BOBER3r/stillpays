@@ -1,5 +1,6 @@
 // Runs in its own process, against one installed SDK version. Every check does what an app does:
 // send a payment, read its result, list what happened on the network.
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -85,7 +86,7 @@ async function pay(): Promise<void> {
   expect(sent.status !== 'ERROR', 'the network rejected the payment');
   hash = sent.hash;
 }
-const paid = await check('payment', ['RpcServer.sendTransaction'], 'send 25 test XLM', async () => {
+const paid = await check('payment', ['RpcServer.sendTransaction', 'RpcServer.prepareTransaction', 'RpcServer.simulateTransaction'], 'send 25 test XLM', async () => {
   if (!hash) await pay();
   expect((await outcome(hash)).status === 'SUCCESS', 'the payment failed on the network');
 });
@@ -94,6 +95,7 @@ print({ paid: hash });
 
 // 2. What an app does next. Lists start at the canary's ledgers, so the answer does not depend on strangers.
 const canary: CanaryRun = await nextLine();
+const wasm = readFileSync(new URL('../../wasm/stillworks_canary.wasm', import.meta.url));
 const canaryLedgers = [...new Set(canary.shapes.map((shape) => shape.ledger))];
 const clientOptions = S.contract && {
   rpcUrl: RPC_URL, networkPassphrase: PASSPHRASE, publicKey: payer.publicKey(), ...S.contract.basicNodeSigner(payer, PASSPHRASE),
@@ -114,14 +116,27 @@ const checks = await Promise.all([
     });
     expect((await call.signAndSend()).result === 'done', 'no result');
   }),
-  check('client', ['Client.from'], 'open a contract that accepts W... addresses with contract.Client', async () => {
+  check('client', ['Client.from', 'Client.fromWasm', 'Client.fromWasmHash'], 'open a contract that accepts W... addresses with contract.Client', async () => {
     if (!clientOptions) return ABSENT;
-    const client = await S.contract.Client.from({ ...clientOptions, contractId: canary.contractId });
-    const { result: owner } = await client.owner();
-    expect(owner === canary.owner, `owner ${owner}`);
+    const { Client } = S.contract;
+    const options = { ...clientOptions, contractId: canary.contractId };
+    const clients = await Promise.all([
+      Client.from(options), Client.fromWasm(wasm, options), Client.fromWasmHash(createHash('sha256').update(wasm).digest('hex'), options, 'hex'),
+    ]);
+    for (const client of clients) {
+      const { result: owner } = await client.owner();
+      expect(owner === canary.owner, `owner ${owner}`);
+    }
   }),
   check('latest-ledger', ['RpcServer.getLatestLedger'], 'ask for the latest ledger', async () => {
     expect((await server.getLatestLedger()).sequence > 0, 'no sequence');
+  }),
+  check('account', ['RpcServer.getAccount'], 'load an account', async () => {
+    expect((await server.getAccount(payer.publicKey())).accountId() === payer.publicKey(), 'wrong account');
+  }),
+  check('airdrop', ['RpcServer.requestAirdrop'], 'ask the testnet faucet for an account', async () => {
+    const publicKey = S.Keypair.random().publicKey();
+    expect((await server.requestAirdrop(publicKey)).accountId() === publicKey, 'wrong account');
   }),
   check('events', ['RpcServer.getEvents'], 'list contract events', async () => {
     const filters = [{ type: 'contract', contractIds: [xlm] }];
@@ -174,5 +189,11 @@ const checks = await Promise.all([
     check(`read-${shape.id}`, ['RpcServer.getTransaction', 'RpcServer.pollTransaction'], `read ${shape.what}`, async () => {
       expect((await server.getTransaction(shape.hash)).status === 'SUCCESS', 'not successful');
     })),
+  check('open-transaction', ['TransactionBuilder.fromXDR'], 'open a transaction of a new kind that someone else made', async () => {
+    for (const shape of canary.shapes) {
+      const { envelopeXdr } = await rawRpc('getTransaction', { hash: shape.hash });
+      expect(S.TransactionBuilder.fromXDR(envelopeXdr, PASSPHRASE).operations.length === 1, 'no operation');
+    }
+  }),
 ]);
 await finish(checks);
