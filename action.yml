@@ -1,5 +1,5 @@
 name: Stillworks
-description: Does your Stellar app still work after this year's upgrades? Tests your exact SDK version with a real testnet payment.
+description: Does your Stellar app still work after the latest network upgrades? Tests your exact SDK version with a real testnet payment.
 inputs:
   folder:
     description: Folder to check

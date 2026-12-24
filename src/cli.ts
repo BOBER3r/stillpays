@@ -10,7 +10,7 @@ import { exitCode, judge } from './judge.js';
 import { installSdk, testLive } from './live.js';
 import { render } from './report.js';
 
-const HELP = `Does your Stellar app still work after this year's upgrades?
+const HELP = `Does your Stellar app still work after the latest network upgrades?
 
   stillworks <folder or GitHub address>
 
