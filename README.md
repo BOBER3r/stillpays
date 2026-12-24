@@ -13,7 +13,7 @@ The network says: the shop received 25 XLM.
 
 The customer pays, sees an error, and may pay again.
 
-Stillworks tells you in about a minute whether your app has this problem. It installs the exact SDK version from your
+Stillworks tells you in about half a minute whether your app has this problem. It installs the exact SDK version from your
 lockfile, sends a real testnet payment with it, and checks what that version can still read. Then it shows the lines in your
 code that use what failed, and can make the smallest upgrade that works.
 
@@ -31,14 +31,18 @@ npm run demo
 The demo buys a coffee with the sample app, shows it fail, then finds the reason:
 
 ```
-  BROKEN   read the result of its own payment - Bad union switch: 4
-  ...
+BROKEN  coffee-shop uses functions that fail on SDK 13.3.0
+
   The payment goes through, but the app gets an error instead of the result. A user may pay again.
     src/pay.ts:22  let result = await server.getTransaction(hash);
+    src/pay.ts:25  result = await server.getTransaction(hash);
 
+  Fix: upgrade to 16.4.1, the smallest version that passed every check
   Stillworks can change 1 line:
     package.json:9  "@stellar/stellar-sdk": "13.3.0" -> "@stellar/stellar-sdk": "^16.4.1"
 ```
+
+Below that it lists every check, with a link to the payment it made.
 
 Check your own app, or any public one:
 
@@ -47,23 +51,43 @@ npm run check -- ../my-app
 npm run check -- https://github.com/someone/their-app
 ```
 
-Add `--fix` to apply the upgrade, or `--json` for scripts. The exit code is 0 if everything works, 1 if something is broken,
-and 2 if it could not test.
+Add `--fix` to apply the upgrade, or `--json` for scripts.
+
+| Answer | Meaning | Exit code |
+|---|---|---|
+| WORKS | Your code uses nothing that fails | 0 |
+| BROKEN | A line in your code uses something that always fails | 1 |
+| AT RISK | A line fails on some data, such as a new kind of transaction | 1 |
+| CHECK BY HAND | Stillworks cannot follow a line or a file that may be affected | 2 |
+| COULD NOT TEST | The network or the test itself did not finish | 2 |
+
+To run it every week on GitHub, add this workflow:
+
+```yaml
+on: { schedule: [{ cron: '0 6 * * 1' }], workflow_dispatch: }
+jobs:
+  stillworks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: BOBER3r/stillworks@main
+```
 
 ## How it decides
 
 1. **Same test, two versions.** Every check runs on your SDK version and on the current one, against the same transactions.
-   It says "broken" only if yours fails and the current one passes. If both fail, or the network is down, it says "untested".
+   A check fails only if your version fails and the current one passes. If the network is down, the answer is "could not test".
 2. **Real transactions.** Each run deploys its own copy of a small [canary contract](contracts/canary/src/lib.rs) and makes one
    transaction of each kind that 2026 added: payments to `W...` addresses (CAP-84), approvals by a delegate (CAP-71) and
    contracts that share code (CAP-85). So a result does not depend on what strangers did on testnet that minute.
 3. **Your code, by type.** It type-checks your source against the SDK version it tested, so `getTransaction` on some other
    library's object is not a match. Lines it can only match by name are marked "check by hand".
 4. **The smallest upgrade.** `--fix` goes to 16.4.1, the oldest supported line, because it needs the fewest changes. It rewrites
-   imports and names that moved, type-checks the result in memory, and lists what is left for you. It does not touch files
-   with uncommitted changes.
+   imports and names that moved, type-checks the result in memory, and lists what is left for you. It writes only files that
+   are committed in Git, so you can always undo it.
 
-It never runs your app's code. The SDK comes from the npm registry only, with install scripts off.
+It never runs your app's code. The SDK comes from the npm registry only, with install scripts off, and does not see your
+environment variables.
 
 ## What breaks
 
@@ -86,9 +110,14 @@ Mainnet has the same problem. Read-only, the same day: 12.3.0 and 13.3.0 failed 
 
 ## How common it is
 
-I ran the code scan on 57 public Stellar projects. 30 of them call a function that fails on their locked version. I read the
-code behind 10 hits that should affect every user: 9 were real and 1 was a false alarm, a fallback that never runs. I did not
-run those apps, and I do not name them here.
+I ran this version on 57 public Stellar projects on 24 December 2026:
+
+| Broken | At risk | Check by hand | Works |
+|---|---|---|---|
+| 11 | 20 | 7 | 19 |
+
+I read the code behind all 11 broken ones. 10 are real. One is a false alarm: a fallback that never runs. I did not run those
+apps, and I do not name them here.
 
 I also tried the fix on copies of three of them. Their own type checks then showed 9 new errors. Stillworks had listed all 9.
 
@@ -108,8 +137,11 @@ Testnet is wiped from time to time, so these links can stop working. Every run m
 - Nothing is mocked in the tool. The unit tests use small made-up projects.
 - It tests the SDK, not your app. It can flag code that never runs, and it cannot see a call it has no type or name for.
 - It covers the JavaScript SDK only, and it tests on testnet only.
+- An app that uses the SDK only through another package, or through generated bindings that are not in the folder, can look
+  fine when it is not.
 - The type check finds renamed and removed functions. It cannot find changed behaviour, so run your own tests after `--fix`.
-- It asks the testnet faucet for a few accounts per run. If the faucet is busy, it says "could not test".
+- It asks the testnet faucet for about a dozen accounts per run. If the faucet is busy, it says "could not test".
+- Used on macOS and Linux. Not tried on Windows.
 
 ## Work on it
 
