@@ -1,0 +1,11 @@
+{
+  "name": "coffee-shop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "esbuild src/run.ts --bundle --platform=node --log-level=error --outfile=dist/run.cjs && node dist/run.cjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": { "@stellar/stellar-sdk": "13.3.0" },
+  "devDependencies": { "@types/node": "^22.0.0", "esbuild": "^0.25.0", "typescript": "5.9.3" }
+}
