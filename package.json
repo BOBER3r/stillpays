@@ -1,0 +1,30 @@
+{
+  "name": "stellar-stillworks",
+  "version": "0.1.0",
+  "description": "Does your Stellar app still work after this year's upgrades? Tests your exact SDK version with a real testnet payment.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "stillworks": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "wasm"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build --silent && node --test \"dist/test/*.test.js\"",
+    "check": "npm run build --silent && node dist/src/cli.js"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0",
+    "typescript": "5.9.3",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8"
+  }
+}
