@@ -1,0 +1,6 @@
+{
+ "date": "2026-12-24",
+ "sample": "469 public repos from GitHub code search. 97 of them were started before September 2026 and changed after 23 November. These are the 57 of those that ask for SDK 15 or older.",
+ "note": "Counts only. The list behind them names other people's projects, so it is not in this repo.",
+ "projects": { "Broken": 11, "At risk": 20, "Check by hand": 15, "Could not test": 1, "Works": 10 }
+}

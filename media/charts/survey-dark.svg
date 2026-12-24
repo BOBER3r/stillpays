@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 200" width="860" height="200" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<text x="0" y="18" fill="#efefef" font-size="17" font-weight="600" text-anchor="start">57 active public projects on SDK 15 or older, one square each</text>
+<text x="0" y="56" fill="#efefef" font-size="14" font-weight="400" text-anchor="start">Broken</text>
+<text x="150" y="56" fill="#efefef" font-size="14" font-weight="600" text-anchor="end">11</text>
+<rect x="168.0" y="40" width="22.0" height="22" rx="3" fill="#c22a2b"/>
+<rect x="194.0" y="40" width="22.0" height="22" rx="3" fill="#c22a2b"/>
+<rect x="220.0" y="40" width="22.0" height="22" rx="3" fill="#c22a2b"/>
+<rect x="246.0" y="40" width="22.0" height="22" rx="3" fill="#c22a2b"/>
+<rect x="272.0" y="40" width="22.0" height="22" rx="3" fill="#c22a2b"/>
+<rect x="298.0" y="40" width="22.0" height="22" rx="3" fill="#c22a2b"/>
+<rect x="324.0" y="40" width="22.0" height="22" rx="3" fill="#c22a2b"/>
+<rect x="350.0" y="40" width="22.0" height="22" rx="3" fill="#c22a2b"/>
+<rect x="376.0" y="40" width="22.0" height="22" rx="3" fill="#c22a2b"/>
+<rect x="402.0" y="40" width="22.0" height="22" rx="3" fill="#c22a2b"/>
+<rect x="428.0" y="40" width="22.0" height="22" rx="3" fill="#c22a2b"/>
+<text x="0" y="88" fill="#efefef" font-size="14" font-weight="400" text-anchor="start">At risk</text>
+<text x="150" y="88" fill="#efefef" font-size="14" font-weight="600" text-anchor="end">20</text>
+<rect x="168.0" y="72" width="22.0" height="22" rx="3" fill="#ffd54a"/>
+<rect x="194.0" y="72" width="22.0" height="22" rx="3" fill="#ffd54a"/>
+<rect x="220.0" y="72" width="22.0" height="22" rx="3" fill="#ffd54a"/>
+<rect x="246.0" y="72" width="22.0" height="22" rx="3" fill="#ffd54a"/>
+<rect x="272.0" y="72" width="22.0" height="22" rx="3" fill="#ffd54a"/>
+<rect x="298.0" y="72" width="22.0" height="22" rx="3" fill="#ffd54a"/>
+<rect x="324.0" y="72" width="22.0" height="22" rx="3" fill="#ffd54a"/>
+<rect x="350.0" y="72" width="22.0" height="22" rx="3" fill="#ffd54a"/>
+<rect x="376.0" y="72" width="22.0" height="22" rx="3" fill="#ffd54a"/>
+<rect x="402.0" y="72" width="22.0" height="22" rx="3" fill="#ffd54a"/>
+<rect x="428.0" y="72" width="22.0" height="22" rx="3" fill="#ffd54a"/>
+<rect x="454.0" y="72" width="22.0" height="22" rx="3" fill="#ffd54a"/>
+<rect x="480.0" y="72" width="22.0" height="22" rx="3" fill="#ffd54a"/>
+<rect x="506.0" y="72" width="22.0" height="22" rx="3" fill="#ffd54a"/>
+<rect x="532.0" y="72" width="22.0" height="22" rx="3" fill="#ffd54a"/>
+<rect x="558.0" y="72" width="22.0" height="22" rx="3" fill="#ffd54a"/>
+<rect x="584.0" y="72" width="22.0" height="22" rx="3" fill="#ffd54a"/>
+<rect x="610.0" y="72" width="22.0" height="22" rx="3" fill="#ffd54a"/>
+<rect x="636.0" y="72" width="22.0" height="22" rx="3" fill="#ffd54a"/>
+<rect x="662.0" y="72" width="22.0" height="22" rx="3" fill="#ffd54a"/>
+<text x="0" y="120" fill="#efefef" font-size="14" font-weight="400" text-anchor="start">Check by hand</text>
+<text x="150" y="120" fill="#efefef" font-size="14" font-weight="600" text-anchor="end">15</text>
+<rect x="168.0" y="104" width="22.0" height="22" rx="3" fill="#6e7781"/>
+<rect x="194.0" y="104" width="22.0" height="22" rx="3" fill="#6e7781"/>
+<rect x="220.0" y="104" width="22.0" height="22" rx="3" fill="#6e7781"/>
+<rect x="246.0" y="104" width="22.0" height="22" rx="3" fill="#6e7781"/>
+<rect x="272.0" y="104" width="22.0" height="22" rx="3" fill="#6e7781"/>
+<rect x="298.0" y="104" width="22.0" height="22" rx="3" fill="#6e7781"/>
+<rect x="324.0" y="104" width="22.0" height="22" rx="3" fill="#6e7781"/>
+<rect x="350.0" y="104" width="22.0" height="22" rx="3" fill="#6e7781"/>
+<rect x="376.0" y="104" width="22.0" height="22" rx="3" fill="#6e7781"/>
+<rect x="402.0" y="104" width="22.0" height="22" rx="3" fill="#6e7781"/>
+<rect x="428.0" y="104" width="22.0" height="22" rx="3" fill="#6e7781"/>
+<rect x="454.0" y="104" width="22.0" height="22" rx="3" fill="#6e7781"/>
+<rect x="480.0" y="104" width="22.0" height="22" rx="3" fill="#6e7781"/>
+<rect x="506.0" y="104" width="22.0" height="22" rx="3" fill="#6e7781"/>
+<rect x="532.0" y="104" width="22.0" height="22" rx="3" fill="#6e7781"/>
+<text x="0" y="152" fill="#efefef" font-size="14" font-weight="400" text-anchor="start">Could not test</text>
+<text x="150" y="152" fill="#efefef" font-size="14" font-weight="600" text-anchor="end">1</text>
+<rect x="168.0" y="136" width="22.0" height="22" rx="3" fill="#30363d"/>
+<text x="0" y="184" fill="#efefef" font-size="14" font-weight="400" text-anchor="start">Works</text>
+<text x="150" y="184" fill="#efefef" font-size="14" font-weight="600" text-anchor="end">10</text>
+<rect x="168.0" y="168" width="22.0" height="22" rx="3" fill="#0aac23"/>
+<rect x="194.0" y="168" width="22.0" height="22" rx="3" fill="#0aac23"/>
+<rect x="220.0" y="168" width="22.0" height="22" rx="3" fill="#0aac23"/>
+<rect x="246.0" y="168" width="22.0" height="22" rx="3" fill="#0aac23"/>
+<rect x="272.0" y="168" width="22.0" height="22" rx="3" fill="#0aac23"/>
+<rect x="298.0" y="168" width="22.0" height="22" rx="3" fill="#0aac23"/>
+<rect x="324.0" y="168" width="22.0" height="22" rx="3" fill="#0aac23"/>
+<rect x="350.0" y="168" width="22.0" height="22" rx="3" fill="#0aac23"/>
+<rect x="376.0" y="168" width="22.0" height="22" rx="3" fill="#0aac23"/>
+<rect x="402.0" y="168" width="22.0" height="22" rx="3" fill="#0aac23"/>
+</svg>
