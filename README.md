@@ -212,7 +212,7 @@ I read the code behind all 11 broken ones. 10 are real, and one is a false alarm
 
 | What | Result |
 |---|---:|
-| Unit tests, on Node 22 and 24 | **79 of 79** pass |
+| Unit tests, on Node 22 and 24 | **80 of 80** pass |
 | Planted faults: one line of Stillworks broken at a time ([list](metrics/faults.mjs)) | **16 of 16** noticed by the tests |
 | Hand check of the BROKEN answers in the survey | **10 of 11** right |
 | Fix tried on copies of three real projects: new type errors that Stillworks had listed | **9 of 9** |

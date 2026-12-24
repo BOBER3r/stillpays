@@ -17,7 +17,7 @@ const EFFECT: Record<string, string> = {
   'field-pagingToken': 'No error appears. The app gets undefined instead of a position, so it can read the same events again.',
   'field-inSuccessfulContractCall': 'No error appears. Upgrading does not fix this: a filter on this field now drops every event, so remove the condition.',
   transactions: 'The list fails as soon as it contains one transaction that this version cannot read, from anyone.',
-  ledgers: 'Reading a ledger fails as soon as it contains one transaction that this version cannot read, from anyone.',
+  ledgers: 'The app gets an error for every ledger, because this version cannot read the current ledger header.',
   'contract-data': 'The app cannot read contract data.',
   'horizon-account': 'The app cannot read accounts.',
   'horizon-payment': 'The app cannot send classic payments.',

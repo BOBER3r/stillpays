@@ -13,7 +13,7 @@ const dir = dirname(fileURLToPath(import.meta.url));
 const checks = (failing: Record<string, LiveCheck['verdict']>): LiveCheck[] => ([
   ['payment', 'RpcServer.sendTransaction'], ['own-result', 'RpcServer.getTransaction'], ['latest-ledger', 'RpcServer.getLatestLedger'],
   ['field-inSuccessfulContractCall', 'EventResponse.inSuccessfulContractCall'], ['read-muxed', 'RpcServer.getTransaction'],
-  ['open-transaction', 'TransactionBuilder.fromXDR'],
+  ['open-transaction', 'TransactionBuilder.fromXDR'], ['ledgers', 'RpcServer.getLedgers'],
 ] as const).map(([id, api]) => ({
   id, api: [api], what: id, verdict: failing[id] ?? 'works', ...(failing[id] && { error: 'Bad union switch: 4' }), ...(id.startsWith('field') && { field: true }),
 }));
@@ -49,6 +49,12 @@ test('works: the SDK fails checks, but the app does not use those functions', ()
 test('risk: the function fails only on new kinds of transactions', () => {
   const found = report(PAY, result('14.6.1', { 'read-muxed': 'broken' }));
   assert.deepEqual([found.state, exitCode([found])], ['risk', 1]);
+});
+
+test('broken: listing ledgers fails on every ledger, not only on some', () => {
+  const found = report(PAY.replace('getTransaction(h)', 'getLedgers({ startLedger: 1 })'), result('14.6.1', { ledgers: 'broken', 'read-muxed': 'broken' }));
+  assert.deepEqual([found.state, found.upgrade?.version, exitCode([found])], ['broken', '16.4.1', 1]);
+  assert.match(render(found, false), /^BROKEN .*\n\n .*every ledger/);
 });
 
 test('unclear: only the name matches, or the file cannot be read', () => {

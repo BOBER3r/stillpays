@@ -27,7 +27,7 @@ export interface Report {
 }
 
 /** These checks fail only when the data holds something new. */
-const DEPENDS_ON_DATA = new Set(['client', 'events', 'transactions', 'ledgers', 'read-muxed', 'read-delegated', 'read-shared']);
+const DEPENDS_ON_DATA = new Set(['client', 'events', 'transactions', 'read-muxed', 'read-delegated', 'read-shared']);
 /** This one fails only on a new kind of transaction that someone else made. Most apps open only their own. */
 const DEPENDS_ON_ORIGIN = 'open-transaction';
 const FIELD_WITHOUT_FIX = 'EventResponse.inSuccessfulContractCall';
