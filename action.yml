@@ -11,8 +11,8 @@ outputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@v4
-      with: { node-version: 22 }
+    - uses: actions/setup-node@v7
+      with: { node-version: 22, package-manager-cache: false }
     - id: check
       shell: bash
       env:
