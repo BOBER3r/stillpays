@@ -44,9 +44,15 @@ export function addressNote({ state, live, better }: Report): string | undefined
 const SUPPORT: Record<string, string> = { 16: 'supported until 2027-03-31, needs Node 22', 17: 'the active version, needs Node 22.12' };
 const SHOWN = 8;
 
+/** File names and code come from the project. Control characters in them could fake or hide output. */
+const clean = (raw: Report): Report => JSON.parse(JSON.stringify(raw), (_, value) => typeof value === 'string' ? value.replace(/[\x00-\x1f\x7f-\x9f]/g, ' ') : value);
+
+/** The findings by what a user notices, in the order of the checks. */
+const byCheck = ({ live, findings }: Report) => [...Map.groupBy(findings, (finding) => worst(live!.checks, finding.api)!)]
+  .sort(([a], [b]) => live!.checks.indexOf(a) - live!.checks.indexOf(b));
+
 export function render(raw: Report, color: boolean, fixed = false): string {
-  // File names and code come from the project. Control characters in them could fake or hide output.
-  const report: Report = JSON.parse(JSON.stringify(raw), (_, value) => typeof value === 'string' ? value.replace(/[\x00-\x1f\x7f-\x9f]/g, ' ') : value);
+  const report = clean(raw);
   const { target, folder, state, problem, live, findings, unreadable, upgrade, better, alsoUsed } = report;
   const paint = (code: number) => (text: string) => (color ? `\x1b[${code}m${text}\x1b[0m` : text);
   const [red, green, yellow, bold, dim] = [paint(31), paint(32), paint(33), paint(1), paint(2)];
@@ -67,8 +73,7 @@ export function render(raw: Report, color: boolean, fixed = false): string {
   const note = addressNote(report);
   if (note && !upgrade) out.push('', `  ${note}`);
 
-  const groups = Map.groupBy(findings, (finding) => worst(live.checks, finding.api)!);
-  for (const [check, group] of [...groups].sort(([a], [b]) => live.checks.indexOf(a) - live.checks.indexOf(b))) {
+  for (const [check, group] of byCheck(report)) {
     out.push('', `  ${check.verdict === 'untested' ? `Not tested: ${check.what}` : effectOf(check, live.checks)}`);
     for (const { file, line, code, sure } of group) out.push(at(file, line, dim(code) + (sure ? '' : yellow('  (check by hand: type unknown)'))));
   }
@@ -99,6 +104,33 @@ export function render(raw: Report, color: boolean, fixed = false): string {
   }
   if (live.recorded) out.push('', '  These results were recorded earlier, so there is no new payment to look at. A live run makes one.');
   return out.join('\n');
+}
+
+/** The answer as a task for an AI coding agent, short enough to paste into its chat. Nothing if there is no change to make. */
+export function forAgent(raw: Report): string | undefined {
+  const report = clean(raw);
+  const { target, folder, state, live, findings, unreadable, upgrade } = report;
+  // A removed event field is the one problem that the app has to solve without an upgrade.
+  const byHand = findings.length > 0 && findings.every(({ api }) => api.startsWith('EventResponse.'));
+  if (!live || state === 'works' || !(upgrade || byHand)) return undefined;
+  const list = (lines: string[]) => [...lines.slice(0, SHOWN).map((line) => `- ${line}`), ...(lines.length > SHOWN ? [`- and ${lines.length - SHOWN} more`] : [])];
+  const steps = [
+    ...(upgrade ? [
+      [`Upgrade the SDK to ${upgrade.version}:`, ...list(upgrade.edits.map(({ file, line, from, to }) => `${file}:${line}: replace ${from} with ${to}`))],
+      ['Run the package manager\'s install, so that the lockfile changes too.'],
+      ...(upgrade.left.length ? [['Fix these lines, which do not fit the types of the new version:', ...list(upgrade.left.map(({ file, line, message }) => `${file}:${line}: ${message}`))]] : []),
+    ] : [['Change the lines above as described. An SDK upgrade does not help here.']]),
+    ['Run the type check and the tests. Change nothing else.'],
+  ];
+  return [
+    `Make ${folder} work with the current Stellar network.`, '',
+    `It uses ${target.name} ${live.sdk.version}. Stillworks tested this version on Stellar's test network and found lines that ${state === 'broken' ? 'fail' : 'can fail'}.`,
+    ...byCheck(report).flatMap(([check, group]) => ['', effectOf(check, live.checks),
+      ...list(group.map(({ file, line, api, sure }) => `${file}:${line}: ${api}${sure ? '' : ' (type unknown, so first check that this is the Stellar SDK)'}`))]),
+    ...(unreadable.length ? ['', 'These files may use the SDK too. Check them by hand:', ...list(unreadable)] : []),
+    ...(addressNote(report) ? ['', `Ask me first: can a W... address reach this app, because people can enter one or because it shows other people's transactions? SDK ${upgrade?.version ?? live.sdk.version} cannot create or show these new addresses. If the answer is yes, use ${live.current.version}.`] : []),
+    '', 'Steps:', ...steps.flatMap(([first, ...rest], i) => [`${i + 1}. ${first}`, ...rest.map((line) => `   ${line}`)]),
+  ].join('\n');
 }
 
 /** Commands that make GitHub show each finding at its line in a pull request. `prefix` is the way from the repository to the checked folder. */

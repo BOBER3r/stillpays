@@ -4,7 +4,7 @@ Finds out if a Stellar app still works after the network upgrades. It makes a re
 
 [![CI](https://github.com/BOBER3r/stillworks/actions/workflows/ci.yml/badge.svg)](https://github.com/BOBER3r/stillworks/actions/workflows/ci.yml)
 [![SDK versions tested live: 49](https://img.shields.io/badge/SDK_versions_tested_live-49-0b7a4b.svg)](#what-breaks)
-[![Planted faults: 23 of 23 noticed](https://img.shields.io/badge/planted_faults-23_of_23_noticed-0b7a4b.svg)](#how-it-was-tested)
+[![Planted faults: 24 of 24 noticed](https://img.shields.io/badge/planted_faults-24_of_24_noticed-0b7a4b.svg)](#how-it-was-tested)
 [![Network: testnet only](https://img.shields.io/badge/network-testnet_only-f07b3f.svg)](#limits)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -106,7 +106,7 @@ The job fails on BROKEN and AT RISK. Without a certain answer it only shows a wa
 npm run build && npm ci --prefix web && npm start --prefix web    # then open http://localhost:4173
 ```
 
-This is the page in the film. Below the coffee shop, paste the address of a public GitHub repo. The page runs the same code as the command, so it shows the lines that fail in seconds. "Prove it" then runs the whole live test in your browser: it pays with the app's SDK version, and shows what the app would see next to what the network says.
+This is the page in the film. Below the coffee shop, paste the address of a public GitHub repo. The page runs the same code as the command, so it shows the lines that fail in seconds. "Prove it" then runs the whole live test in your browser: it pays with the app's SDK version, and shows what the app would see next to what the network says. "Copy for your AI agent" copies the lines, the reason and the exact change as a short task for a coding agent.
 
 ## What it tells you
 
@@ -222,8 +222,8 @@ I read the code behind all 11 broken ones. 10 are real, and one is a false alarm
 
 | What | Result |
 |---|---:|
-| Unit tests, on Node 22 and 24 | **91 of 91** pass |
-| Planted faults: one line of Stillworks broken at a time ([list](metrics/faults.mjs)) | **23 of 23** noticed by the tests |
+| Unit tests, on Node 22 and 24 | **93 of 93** pass |
+| Planted faults: one line of Stillworks broken at a time ([list](metrics/faults.mjs)) | **24 of 24** noticed by the tests |
 | Hand check of the BROKEN answers in the survey | **10 of 11** right |
 | Fix tried on copies of three real projects: new type errors that Stillworks had listed | **9 of 9** |
 | SDK versions tested live, with 99.4% of the downloads ([data](metrics/results.json)) | **49** |

@@ -21,8 +21,8 @@ export interface Recorded {
 
 export function recall({ date, versions }: Recorded, sdk: Sdk, current: Sdk): LiveResult {
   const found = versions.find(({ version }) => version === sdk.version);
-  if (!found) throw new Error(`SDK ${sdk.version} was not measured in advance, so it needs a live test.`);
-  if (found.base && sdk.base && parseInt(sdk.base) !== parseInt(found.base)) throw new Error(`this project combines SDK ${sdk.version} with stellar-base ${sdk.base}, which was not measured in advance, so it needs a live test.`);
+  if (!found) throw new Error(`there is no recorded result for SDK ${sdk.version}, so it needs a live test.`);
+  if (found.base && sdk.base && parseInt(sdk.base) !== parseInt(found.base)) throw new Error(`this app uses SDK ${sdk.version} together with stellar-base ${sdk.base}. There is no recorded result for this pair, so it needs a live test.`);
   const checks = (Object.entries(found.testnet) as [CheckId, Verdict][]).map(([id, verdict]) =>
     ({ id, ...CHECKS[id], verdict, ...(found.errors[id] && { error: found.errors[id] }) }));
   return { sdk, current, recorded: date, checks };

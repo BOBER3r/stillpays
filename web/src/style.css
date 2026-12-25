@@ -94,6 +94,13 @@ mark { padding: .1em 0; background: none; color: var(--counter); font-weight: 70
 .diff del, .diff ins { padding: .1rem .7rem; text-decoration: none; }
 .diff del { background: #fbe5e3; } .diff del::before { content: '- '; }
 .diff ins { background: #dff1e7; } .diff ins::before { content: '+ '; }
+.copier { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.4rem; margin-top: 1.8rem; }
+.copier p { flex: 1 1 18rem; max-width: 34rem; font-size: 1rem; line-height: 1.45; }
+.copier pre { flex: 1 1 100%; max-height: 22rem; margin: 0; padding: 1rem 1.2rem; overflow: auto; background: var(--desk); color: inherit; font: 400 .82rem/1.65 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+#answers > .copier { margin-top: 0; }
+#answers > .copier pre { background: var(--paper); }
+.copy { min-height: 3.1rem; padding: 0 1.3rem; border: 2px solid var(--ink); border-radius: 10px; background: none; color: inherit; font: 700 1.05rem/1.2 'Schibsted Grotesk Variable', sans-serif; cursor: pointer; }
+.copy:hover { background: var(--ink); color: var(--paper); }
 .prove { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.4rem; margin-top: 2rem; }
 .prove p { flex: 1 1 18rem; max-width: 34rem; font-size: 1rem; line-height: 1.45; }
 table { width: 100%; margin-top: .6rem; border-collapse: collapse; font-size: 1rem; }

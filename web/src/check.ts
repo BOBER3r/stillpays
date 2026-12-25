@@ -4,6 +4,7 @@ import type { LiveCheck, LiveResult } from '../../src/live';
 import type { Check } from '../../src/probe';
 import { compare } from '../../src/results';
 import type { ProofReply } from './prove';
+import { BY_COMMAND } from './words';
 import type { Card, Reply, Request } from './scan';
 
 const EXPLORER = 'https://stellar.expert/explorer/testnet';
@@ -32,6 +33,21 @@ function el(tag: string, className = '', ...children: Child[]): HTMLElement {
 const link = (href: string, text: string) => Object.assign(el('a', '', text) as HTMLAnchorElement, { href, target: '_blank', rel: 'noopener' });
 const more = (n: number, what: string) => n > SHOWN && el('p', 'quiet', `And ${n - SHOWN} more ${what}. The command lists all of them.`);
 
+/** A button that copies a text, and the text itself. A task shows up only once it is copied. */
+function copier(label: string, text: string, hint: string, shown = false): HTMLElement {
+  const button = el('button', 'copy', label);
+  const said = Object.assign(el('p', 'quiet', hint), { role: 'status' });
+  const copy = Object.assign(el('pre', '', text), { hidden: !shown });
+  button.addEventListener('click', async () => {
+    const copied = await navigator.clipboard.writeText(text).then(() => true, () => false);
+    said.textContent = copied ? 'Copied. This is the text:' : 'Your browser did not allow it. Select the text here and copy it:';
+    copy.hidden = false;
+  });
+  return el('div', 'copier', button, said, copy);
+}
+const command = () => copier('Copy the command', `git clone https://github.com/BOBER3r/stillworks && cd stillworks && npm ci && npm run check -- ${home.replace('/blob/HEAD', '')}`,
+  'Run this in a terminal on your computer. It needs Git and Node 22.12 or newer, and makes a real test payment.', true);
+
 let scanner: Worker | undefined;
 /** Where the checked code is on GitHub. */
 let home = '';
@@ -46,12 +62,16 @@ function start(request: Request, from: string): void {
     if ('step' in data) { status.textContent = data.step; return; }
     if ('card' in data) { document.getElementById(`answer-${data.card.index}`)!.replaceWith(draw(data.card)); return; }
     status.className = '';
-    if ('problem' in data) { status.textContent = data.problem; return; }
+    if ('problem' in data) {
+      status.textContent = data.problem;
+      if (data.problem.endsWith(BY_COMMAND)) answers.replaceChildren(command());
+      return;
+    }
     const order = Object.keys(STATES);
     status.textContent = data.cards.length === 1 ? '' : `${data.cards.length} folders use the SDK.`;
     answers.replaceChildren(...data.cards.sort((a, b) => order.indexOf(a.report.state) - order.indexOf(b.report.state)).map(draw));
   };
-  scanner.onerror = () => { status.className = ''; status.textContent = 'This browser could not run the check. Use the command below.'; };
+  scanner.onerror = () => { status.className = ''; status.textContent = `This browser could not run the check. ${BY_COMMAND}`; answers.replaceChildren(command()); };
   status.textContent = 'Starting';
   scanner.postMessage(request);
 }
@@ -103,19 +123,21 @@ function proof(live: LiveResult): HTMLElement {
 }
 
 function draw(card: Card): HTMLElement {
-  const { index, report: { state, target, problem, live, findings, unreadable, alsoUsed }, headline, effects, sources } = card;
+  const { index, report: { state, target, problem, live, findings, unreadable, alsoUsed }, headline, effects, sources, task } = card;
   const groups = Map.groupBy(findings, ({ api }) => effects[api]!);
   const day = live?.recorded && new Date(live.recorded).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const failed = live?.checks.filter(({ verdict }) => verdict !== 'works').length;
   const node = el('article', state, el('header', '', el('h3', '', headline), el('p', 'stamp', STATES[state])),
-    problem && el('p', '', `${problem[0]!.toUpperCase()}${problem.slice(1)}${problem.endsWith('a live test.') ? ' The command below makes one.' : ''}`),
+    problem && el('p', '', problem[0]!.toUpperCase() + problem.slice(1)),
+    problem?.endsWith('a live test.') && command(),
     ...[...groups].flatMap(([effect, group]) => {
       const pieces = [...Map.groupBy(group, ({ file }) => file)].flatMap(([file, found]) => code(file, sources[file]!, found));
       return [el('p', 'effect', effect), ...pieces.slice(0, SHOWN), more(pieces.length, 'places')];
     }),
     unreadable.length > 0 && state !== 'works' && el('p', '', `May use the SDK too, but Stillworks cannot read this kind of file: ${unreadable.join(', ')}`),
     alsoUsed.length > 0 && el('p', 'quiet', `Also used, and not covered by any check: ${alsoUsed.join(', ')}`),
-    fix(card));
+    fix(card),
+    task && copier('Copy for your AI agent', task, 'The lines, the reason and the change to make, as a task that you can paste into its chat.'));
   node.id = `answer-${index}`;
   if (!live) return node;
 

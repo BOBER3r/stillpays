@@ -47,7 +47,7 @@
 
   <section class="check" id="check">
     <h2>Does your app do this?</h2>
-    <p>Paste a public GitHub repository. Stillworks finds its SDK version and shows the lines that fail. It runs in your browser, reads the code and never runs it.</p>
+    <p>Paste a public GitHub repository. Your browser reads its code from GitHub, finds the SDK version and shows the lines that fail. It never runs that code, and sends it nowhere.</p>
     <form id="check-form">
       <label for="repo">GitHub repository</label>
       <input id="repo" name="repo" type="text" placeholder="github.com/owner/repo" autocomplete="off" autocapitalize="off" spellcheck="false" required>
@@ -67,7 +67,7 @@
 <pre><code>git clone https://github.com/BOBER3r/stillworks
 cd stillworks &amp;&amp; npm ci
 npm run check -- ../my-app</code></pre>
-    <p>There is also a <a href="https://github.com/BOBER3r/stillworks#every-week-on-github">GitHub Action</a> that marks the lines in a pull request.</p>
+    <p>There is also a <a href="https://github.com/BOBER3r/stillworks#on-github">GitHub Action</a> that marks the lines in a pull request.</p>
 
     <h2>How common it is</h2>
     <p>On 24 December 2026 I ran it on 57 active public projects that use SDK 15 or older. Each square is one project.</p>

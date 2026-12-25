@@ -109,7 +109,7 @@ test('--quick gives no answer for a version that was not measured', async (t) =>
   const root = realpathSync(project({ 'package.json': { dependencies: { [NAME]: '13.9.9' } }, 'a.ts': PAY }));
   const log = t.mock.method(console, 'log', () => {});
   assert.equal(await main(['--quick', root], install), 2);
-  assert.match(String(log.mock.calls.at(-1)?.arguments[0]), /SDK 13\.9\.9 was not measured in advance/);
+  assert.match(String(log.mock.calls.at(-1)?.arguments[0]), /no recorded result for SDK 13\.9\.9/);
 });
 
 test('without testnet, the answer comes from the recorded results and says so', async (t) => {

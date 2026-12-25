@@ -4,9 +4,10 @@ import ts from 'typescript';
 import { detect, type Target, walk } from '../../src/detect';
 import { judge, type Report, worst } from '../../src/judge';
 import type { LiveResult, Sdk } from '../../src/live';
-import { addressNote, effectOf, render } from '../../src/report';
+import { addressNote, effectOf, forAgent, render } from '../../src/report';
 import { recall, type Recorded } from '../../src/results';
 import { put, readFileSync, system } from './node';
+import { BY_COMMAND } from './words';
 
 /** A report with the texts that the page shows. */
 export interface Card {
@@ -14,6 +15,8 @@ export interface Card {
   report: Report;
   headline: string;
   note?: string;
+  /** What to paste into the chat of an AI coding agent. */
+  task?: string;
   /** What the user of the app notices, by the function that fails. */
   effects: Record<string, string>;
   /** The source of every file with a finding. */
@@ -53,7 +56,7 @@ async function download(repo: string, root: string): Promise<void> {
   say({ step: 'Reading the list of files on GitHub' });
   const response = await fetch(`https://api.github.com/repos/${repo}/git/trees/HEAD?recursive=1`);
   if (response.status === 404) throw new Error('GitHub has no public repository at this address.');
-  if (response.status === 403 || response.status === 429) throw new Error('GitHub lets one internet address check 60 repositories per hour, and yours are used up. Try again later, or use the command below.');
+  if (response.status === 403 || response.status === 429) throw new Error('GitHub lets one internet address check 60 repositories per hour, and yours are used up. Try again later. ' + BY_COMMAND);
   if (!response.ok) throw new Error(`GitHub did not answer (${response.status}). Try again.`);
   const { tree, truncated }: { tree: { path: string; type: string; size: number }[]; truncated: boolean } = await response.json();
   for (const { path, type, size } of tree) if (type === 'blob') put(`${root}/${path}`, size);
@@ -74,7 +77,7 @@ async function download(repo: string, root: string): Promise<void> {
   await fetchAll(all.filter((file) => MANIFEST.test(file)));
   if (!detect(root).length) return;
   const sources = tree.filter(({ path, size }) => SOURCE.test(path) && size < 1_000_000).map(({ path }) => `${root}/${path}`).filter((file) => all.includes(file));
-  if (truncated || sources.length > MAX_FILES) throw new Error('This repository is too big for a browser. Use the command below.');
+  if (truncated || sources.length > MAX_FILES) throw new Error('This repository is too big for a browser. ' + BY_COMMAND);
   say({ step: `Downloading ${sources.length} source files` });
   await fetchAll(sources);
 }
@@ -82,7 +85,7 @@ async function download(repo: string, root: string): Promise<void> {
 function toCard(root: string, report: Report, index: number): Card {
   const { live, findings } = report;
   return {
-    index, report, note: addressNote(report),
+    index, report, note: addressNote(report), task: forAgent(report),
     headline: render(report, false).split('\n')[0]!.replace(/^[A-Z ]+ {2}/, ''),
     effects: Object.fromEntries(findings.map(({ api }) => [api, effectOf(worst(live!.checks, api)!, live!.checks)])),
     sources: Object.fromEntries(findings.map(({ file }) => [file, readFileSync(`${root}/${file}`)])),

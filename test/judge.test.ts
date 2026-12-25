@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { exitCode, judge } from '../src/judge.js';
 import type { LiveCheck, LiveResult } from '../src/live.js';
-import { render } from '../src/report.js';
+import { forAgent, render } from '../src/report.js';
 import { project } from './project.js';
 
 const NAME = '@stellar/stellar-sdk';
@@ -154,4 +154,23 @@ test('W... addresses: a note, because only the owner knows if one can reach the 
   assert.deepEqual([works.state, exitCode([works])], ['works', 0]);
   assert.match(render(works, false), /^WORKS .*passed every check but one\n\n .*W\.\.\. addresses/);
   assert.doesNotMatch(render(report(PAY, result('17.5.0')), false), /W\.\.\./);
+});
+
+test('the text for an AI agent has the lines, the change and what is left', () => {
+  const found = report(PAY, old, result('16.4.1', { address: 'broken' }));
+  found.upgrade!.left = [{ file: 'b.ts', line: 9, message: 'gone is gone' }];
+  const text = forAgent(found)!;
+  assert.match(text, /13\.3\.0.*lines that fail\.\n\n.*A user may pay again\.\n- a\.ts:2: RpcServer\.getTransaction\n/s);
+  assert.match(text, /1\. Upgrade the SDK to 16\.4\.1:\n {3}- package\.json:1: replace .*13\.3\.0.* with .*16\.4\.1/);
+  assert.match(text, /3\. Fix these lines.*\n {3}- b\.ts:9: gone is gone/);
+  assert.match(text, /Ask me first.*16\.4\.1 cannot create or show.*use 17\.5\.0\.\n\nSteps:/s);
+});
+
+test('the text for an AI agent: none without a change to make, and no upgrade where it does not help', () => {
+  assert.equal(forAgent(report(`import { Keypair } from '${NAME}';\nKeypair.random();`, old)), undefined);
+  assert.equal(forAgent(report(PAY, new Error('npm could not install it'))), undefined);
+  const field = `import { rpc } from '${NAME}';\nexport const ok = (e: rpc.Api.EventResponse) => e.inSuccessfulContractCall;`;
+  const text = forAgent(report(field, result('17.5.0', { 'field-inSuccessfulContractCall': 'broken' })))!;
+  assert.match(text, /1\. Change the lines above as described\. An SDK upgrade does not help here\./);
+  assert.doesNotMatch(text, /Upgrade the SDK to/);
 });

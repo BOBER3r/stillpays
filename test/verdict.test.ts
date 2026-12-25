@@ -56,8 +56,8 @@ test('a recorded result is only used for the combination that was measured', () 
   const sdk = { name: 'stellar-sdk', version: '13.3.0', dir: '/x' };
   const { checks } = recall(recorded, { ...sdk, base: '13.1.0' }, sdk);
   assert.deepEqual(checks.map(({ id, verdict, error }) => [id, verdict, error]), [['payment', 'works', undefined], ['own-result', 'broken', 'Bad union switch: 4']]);
-  assert.throws(() => recall(recorded, { ...sdk, base: '14.1.0' }, sdk), /stellar-base 14\.1\.0, which was not measured/);
-  assert.throws(() => recall(recorded, { ...sdk, version: '13.2.9' }, sdk), /SDK 13\.2\.9 was not measured/);
+  assert.throws(() => recall(recorded, { ...sdk, base: '14.1.0' }, sdk), /stellar-base 14\.1\.0\. There is no recorded result/);
+  assert.throws(() => recall(recorded, { ...sdk, version: '13.2.9' }, sdk), /no recorded result for SDK 13\.2\.9/);
   // SDK 16 no longer uses stellar-base, so one that another package brings along changes nothing.
   assert.equal(recall(recorded, { ...sdk, version: '16.4.1', base: '12.1.1' }, sdk).checks.length, 1);
 });

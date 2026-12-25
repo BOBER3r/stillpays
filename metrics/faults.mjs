@@ -30,6 +30,7 @@ const FAULTS = [
   ['the other stellar-base is ignored', 'results.js', 'parseInt(sdk.base) !== parseInt(found.base)', 'false', ['verdict']],
   ['a server that is behind is blamed on the app', 'network.js', '|not.?found|startLedger must be', '', ['verdict']],
   ['a file name can break the marks in a pull request', 'report.js', ".replace(/,/g, '%2C')", '', ['main']],
+  ['the text for an AI agent forgets the lines that are left', 'report.js', '...(upgrade.left.length ? [[', '...(false ? [[', ['judge']],
   ['the new name of a function in SDK 17 is missed', 'checks.js', "'TransactionBuilder.fromXDR', 'TransactionBuilder.fromXdr'", "'TransactionBuilder.fromXDR'", ['locate']],
   ['nobody hears that 16.4.1 fails on W... addresses', 'judge.js', "check.id === 'address' && check.verdict === 'broken'", 'false', ['judge']],
 ];
