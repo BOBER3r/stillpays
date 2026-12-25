@@ -6,7 +6,7 @@ Finds out if a Stellar app still works after the network upgrades. It makes a re
 
 [![CI](https://github.com/BOBER3r/stillpays/actions/workflows/ci.yml/badge.svg)](https://github.com/BOBER3r/stillpays/actions/workflows/ci.yml)
 [![SDK versions tested live: 49](https://img.shields.io/badge/SDK_versions_tested_live-49-0b7a4b.svg)](#what-breaks)
-[![Planted faults: 24 of 24 noticed](https://img.shields.io/badge/planted_faults-24_of_24_noticed-0b7a4b.svg)](#how-it-was-tested)
+[![Planted faults: 32 of 32 noticed](https://img.shields.io/badge/planted_faults-32_of_32_noticed-0b7a4b.svg)](#how-it-was-tested)
 [![Network: testnet only](https://img.shields.io/badge/network-testnet_only-f07b3f.svg)](#limits)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -169,7 +169,7 @@ flowchart LR
 
 - **The same test on two versions.** Your SDK version and the current one read the same transactions. A check fails only if yours fails and the current one passes. If testnet is down, the answer comes from [recorded results](metrics/results.json) and says so.
 - **Real transactions.** Each run deploys its own copy of a small [canary contract](contracts/canary/src/lib.rs) and makes one transaction of each kind that 2026 added. So the result doesn't depend on what strangers did on testnet that minute.
-- **Your code, by type.** Stillpays type-checks your source against the SDK version it tested, so a `getTransaction` from another library is not a match. If it can't see the type, it goes by names that hardly any other library uses and marks the line "check by hand".
+- **Your code, by type.** Stillpays type-checks your source against the SDK version it tested, so a `getTransaction` from another library is not a match. That includes the code in Vue, Svelte and Astro files. If an object has no type, Stillpays follows it back to what your app puts into it. If that doesn't help either, a line that looks like the SDK is marked "check by hand".
 - **A small upgrade.** `--fix` goes to 16.4.1, the oldest supported line, because that needs the fewest changes. It reads everything on the network today, but it can't create or show a `W...` address. If one can reach your app, take 17.5.0. An app that is already on 17 goes there anyway. It also rewrites imports and names that moved, checks the types of the result, and lists what is left for you.
 - **Safe to run on code you don't know.** It reads the code and never runs it. The SDK comes only from the npm registry, without its install scripts, and can't see your environment variables. `--fix` changes only files that are committed in Git, so you can always undo it.
 
@@ -217,7 +217,7 @@ GitHub's code search gave me 469 public repos that use the SDK. 97 of them were 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="media/charts/survey-dark.svg">
-  <img alt="57 active public projects on SDK 15 or older: 11 broken, 20 at risk, 15 to check by hand, 1 could not be tested, 10 work." src="media/charts/survey-light.svg" width="860">
+  <img alt="57 active public projects on SDK 15 or older: 11 broken, 21 at risk, 12 to check by hand, 1 could not be tested, 12 work." src="media/charts/survey-light.svg" width="860">
 </picture>
 
 I read the code behind all 11 broken ones. 10 are real, and one is a false alarm: a fallback that never runs. I didn't run those apps, and I don't name them here. The sample isn't random, because the search returns only its first hits.
@@ -226,13 +226,13 @@ I read the code behind all 11 broken ones. 10 are real, and one is a false alarm
 
 | What | Result |
 |---|---:|
-| Unit tests, on Node 22 and 24 | **93 of 93** pass |
-| Planted faults: one line of Stillpays broken at a time ([list](metrics/faults.mjs)) | **24 of 24** noticed by the tests |
+| Unit tests, on Node 22 and 24 | **99 of 99** pass |
+| Planted faults: one line of Stillpays broken at a time ([list](metrics/faults.mjs)) | **32 of 32** noticed by the tests |
 | Hand check of the BROKEN answers in the survey | **10 of 11** right |
 | Fix tried on copies of three real projects: new type errors that Stillpays had listed | **9 of 9** |
 | SDK versions tested live, with 99.4% of the downloads ([data](metrics/results.json)) | **49** |
 | Instant answers against live ones, on the 57 surveyed projects | the same for **248 of 249** packages, and it refuses the other one |
-| The web page against the command, on 30 of the surveyed projects | the same answer for **134 of 134** packages |
+| The web page against the command, on the 57 surveyed projects | the same answer for **249 of 249** packages |
 
 The charts and the numbers about SDK versions come from three scripts. `node metrics/measure.mjs` measures the versions again in about 5 minutes, `node metrics/events.mjs` the lists of token transfers in about 2, and `node metrics/charts.mjs` draws the charts.
 
@@ -251,8 +251,7 @@ Testnet is wiped from time to time, so these links can stop working. Every run m
 
 - **Nothing is mocked in the tool.** Only the unit tests use small made-up projects and answers.
 - **It tests the SDK, not your app.** It can flag code that never runs.
-- **It can miss calls.** Generated bindings that are not in the folder, and calls such as `tx.send()` on an object without a type, are missed without a word. A package that uses the SDK only through another package in the same repo is named, but not checked.
-- **It doesn't read Vue, Svelte and Astro files.** Those that may be affected are listed for a check by hand.
+- **It can miss calls.** If nothing tells the type of an object, a call with a common name, such as `send` or `from`, is listed only if the rest of the line looks like the SDK. A call in the markup of a Vue, Svelte or Astro file is not seen. None of the 2,657 such files that I looked at had one. A package that uses the SDK only through another package in the same repo is named, but not checked.
 - **The type check finds renamed and removed functions, not changed behaviour.** Run your own tests after `--fix`.
 - **JavaScript SDK and testnet only.** Each run asks the testnet faucet for about a dozen accounts. If the faucet is busy, you get the recorded answer.
 - **Used on macOS and Linux.** Not tried on Windows.

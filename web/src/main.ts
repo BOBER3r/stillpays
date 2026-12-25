@@ -78,7 +78,7 @@ pay.addEventListener('click', async () => {
   pay.disabled = false;
 });
 
-const verdicts: [string, number, string][] = [['Broken', 11, '#b3261e'], ['At risk', 20, '#e08a00'], ['Check by hand', 15, '#8a9aa1'], ['Could not test', 1, '#c9d3d7'], ['Works', 10, '#0b7a4b']];
+const verdicts: [string, number, string][] = [['Broken', 11, '#b3261e'], ['At risk', 21, '#e08a00'], ['Check by hand', 12, '#8a9aa1'], ['Could not test', 1, '#c9d3d7'], ['Works', 12, '#0b7a4b']];
 el('survey').append(...verdicts.map(([name, n, color]) => {
   const [row, boxes] = [document.createElement('div'), document.createElement('span')];
   boxes.style.setProperty('--c', color);

@@ -22,6 +22,7 @@ A command-line tool that tests one app's exact Stellar SDK version on testnet an
 | `src/checks.ts` | The list of checks: what each one tests, and the SDK functions it covers |
 | `src/probe.ts` | Runs the checks on one SDK version. `src/probe-process.ts` starts it in its own process |
 | `src/results.ts` | Compare the app's version with the current one, or read a recorded result |
+| `src/component.ts` | Take the code out of Vue, Svelte and Astro files |
 | `src/locate.ts` | Type-check the app and find lines that use a failed function |
 | `src/judge.ts` | Decide what the results mean for this app, and the exit code |
 | `src/fix.ts` | Plan the upgrade in memory, list what is left, write only on `--fix` |

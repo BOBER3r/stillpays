@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { parse } from 'yaml';
 
-const SDK_NAMES = ['@stellar/stellar-sdk', 'stellar-sdk'];
+export const SDK_NAMES = ['@stellar/stellar-sdk', 'stellar-sdk'];
 const BASE = '@stellar/stellar-base';
 /** Folders that tools write to. Inside `src` the same names hold the app's own code. */
 const OUTPUT = new Set(['dist', 'build', 'out', 'target', 'coverage', 'vendor']);

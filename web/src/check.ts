@@ -123,7 +123,7 @@ function proof(live: LiveResult): HTMLElement {
 }
 
 function draw(card: Card): HTMLElement {
-  const { index, report: { state, target, problem, live, findings, unreadable, alsoUsed }, headline, effects, sources, task } = card;
+  const { index, report: { state, target, problem, live, findings, alsoUsed }, headline, effects, sources, task } = card;
   const groups = Map.groupBy(findings, ({ api }) => effects[api]!);
   const day = live?.recorded && new Date(live.recorded).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const failed = live?.checks.filter(({ verdict }) => verdict !== 'works').length;
@@ -134,7 +134,6 @@ function draw(card: Card): HTMLElement {
       const pieces = [...Map.groupBy(group, ({ file }) => file)].flatMap(([file, found]) => code(file, sources[file]!, found));
       return [el('p', 'effect', effect), ...pieces.slice(0, SHOWN), more(pieces.length, 'places')];
     }),
-    unreadable.length > 0 && state !== 'works' && el('p', '', `May use the SDK too, but Stillpays cannot read this kind of file: ${unreadable.join(', ')}`),
     alsoUsed.length > 0 && el('p', 'quiet', `Also used, and not covered by any check: ${alsoUsed.join(', ')}`),
     fix(card),
     task && copier('Copy for your AI agent', task, 'The lines, the reason and the change to make, as a task that you can paste into its chat.'));

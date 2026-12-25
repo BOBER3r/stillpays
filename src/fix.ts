@@ -5,9 +5,10 @@ import { accessSync, constants, existsSync, readFileSync, writeFileSync } from '
 import { basename, dirname, join, relative } from 'node:path';
 import ts from 'typescript';
 import { parse } from 'yaml';
+import { fileOf } from './component.js';
 import type { Target } from './detect.js';
 import type { Sdk } from './live.js';
-import { type App, createProgram, memberOf, sdkApi } from './locate.js';
+import { type App, createProgram, memberOf, sdkNames } from './locate.js';
 
 const NEW_NAME = '@stellar/stellar-sdk';
 
@@ -15,14 +16,16 @@ export interface Edit { file: string; line: number; from: string; to: string; st
 export interface Problem { file: string; line: number; message: string }
 export interface Upgrade { version: string; edits: Edit[]; left: Problem[] }
 
-export function planUpgrade({ root, files, program, sdk: own, unreadable }: App, target: Target, next: Sdk): Upgrade {
+export function planUpgrade(app: App, target: Target, next: Sdk): Upgrade {
+  const { root, files, program } = app;
   const inApp = new Set(files);
-  const byHand = [...pins(root, target), ...unreadable.map((file) => ({ file, line: 1, message: 'Uses the SDK, but Stillpays cannot check this kind of file.' }))];
+  const byHand = pins(root, target);
   // With both package names listed, changed imports would use the other entry, which was not tested.
   if (listsBoth(target)) return { version: next.version, edits: [], left: byHand };
+  const nameInSdk = sdkNames(app);
   const edits = [
     ...manifestEdits(root, target, next.version),
-    ...program.getSourceFiles().filter((s) => inApp.has(s.fileName)).flatMap((s) => codeEdits(root, s, program.getTypeChecker(), own)),
+    ...program.getSourceFiles().filter((s) => inApp.has(s.fileName)).flatMap((s) => codeEdits(app, s, nameInSdk)),
   ];
   const after = createProgram(target.dir, next, files, contents(root, edits));
   return { version: next.version, edits, left: [...byHand, ...newProblems(root, inApp, program, after)] };
@@ -63,10 +66,11 @@ function pins(root: string, target: Target): Problem[] {
     message: '"overrides" pins the SDK or stellar-base. Change it to the new version, or remove it.' }];
 }
 
-function codeEdits(root: string, source: ts.SourceFile, checker: ts.TypeChecker, own: Sdk): Edit[] {
+function codeEdits({ root, program, sdk: own }: App, source: ts.SourceFile, nameInSdk: ReturnType<typeof sdkNames>): Edit[] {
+  const checker = program.getTypeChecker();
   const edits: Edit[] = [];
   const replace = (node: ts.Node, to: string) =>
-    edits.push(edit(root, source.fileName, source.text, node.getStart(source), node.getText(source), to));
+    edits.push(edit(root, fileOf(source.fileName), source.text, node.getStart(source), node.getText(source), to));
   const isSdk = (node?: ts.Node): node is ts.StringLiteral =>
     !!node && ts.isStringLiteral(node) && (node.text === own.name || node.text.startsWith(`${own.name}/`));
 
@@ -91,7 +95,7 @@ function codeEdits(root: string, source: ts.SourceFile, checker: ts.TypeChecker,
     }
     // The network stopped sending `pagingToken`. `id` holds the same position and is accepted as a cursor.
     const member = memberOf(node);
-    if (member?.name.text === 'pagingToken' && sdkApi(checker, member, own) === 'EventResponse.pagingToken') {
+    if (member?.name.text === 'pagingToken' && nameInSdk(member) === 'EventResponse.pagingToken') {
       const shorthand = ts.isBindingElement(node) && !node.propertyName;
       replace(member.name, shorthand ? 'id: pagingToken' : ts.isStringLiteral(member.name) ? "'id'" : 'id');
     }
@@ -110,14 +114,18 @@ const requires = (node: ts.Node, isSdk: (n?: ts.Node) => boolean) =>
   ts.isVariableDeclaration(node) && !!node.initializer && ts.isCallExpression(node.initializer) &&
   node.initializer.expression.getText() === 'require' && isSdk(node.initializer.arguments[0]);
 
+/** The numbers of errors that end in "Did you mean ...?", with the number of the same error without this hint. */
+const PLAIN = new Map([[2552, 2304], [2614, 2305], [2724, 2305], [2551, 2339]]);
+
 /** Type errors that the upgrade adds. Edits never add or remove lines, so line numbers can be compared. */
 function newProblems(root: string, files: Set<string>, before: ts.Program, after: ts.Program): Problem[] {
   const list = (program: ts.Program) => program.getSourceFiles().filter((s) => files.has(s.fileName)).flatMap((source) =>
     program.getSemanticDiagnostics(source).map((d) => {
-      const file = relative(root, source.fileName);
+      const file = relative(root, fileOf(source.fileName));
       const line = source.getLineAndCharacterOfPosition(d.start ?? 0).line + 1;
       const message = ts.flattenDiagnosticMessageText(d.messageText, ' ').replace(/import\("[^"]*"\)\.?/g, '').slice(0, 160);
-      return { key: `${file}:${line}:${d.code}:${message}`, file, line, message };
+      // Without the message: TypeScript can word the same error differently the second time.
+      return { key: `${file}:${line}:${PLAIN.get(d.code) ?? d.code}`, file, line, message };
     }));
   const known = new Set(list(before).map((problem) => problem.key));
   const seen = new Set<string>();

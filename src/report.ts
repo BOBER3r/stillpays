@@ -53,7 +53,7 @@ const byCheck = ({ live, findings }: Report) => [...Map.groupBy(findings, (findi
 
 export function render(raw: Report, color: boolean, fixed = false): string {
   const report = clean(raw);
-  const { target, folder, state, problem, live, findings, unreadable, upgrade, better, alsoUsed } = report;
+  const { target, folder, state, problem, live, findings, upgrade, better, alsoUsed } = report;
   const paint = (code: number) => (text: string) => (color ? `\x1b[${code}m${text}\x1b[0m` : text);
   const [red, green, yellow, bold, dim] = [paint(31), paint(32), paint(33), paint(1), paint(2)];
   const at = (file: string, line: number, text: string) => `    ${bold(`${file}:${line}`)}  ${text}`;
@@ -77,7 +77,6 @@ export function render(raw: Report, color: boolean, fixed = false): string {
     out.push('', `  ${check.verdict === 'untested' ? `Not tested: ${check.what}` : effectOf(check, live.checks)}`);
     for (const { file, line, code, sure } of group) out.push(at(file, line, dim(code) + (sure ? '' : yellow('  (check by hand: type unknown)'))));
   }
-  if (unreadable.length && state !== 'works') out.push('', '  May use the SDK, but Stillpays cannot read this kind of file:', ...unreadable.map((file) => `    ${bold(file)}`));
 
   if (alsoUsed.length) out.push('', `  Also used, and not covered by any check: ${alsoUsed.join(', ')}`);
   if (target.usedBy) out.push('', '  Not checked, because these get the SDK through this package:', ...limited(target.usedBy.map((dir) => `    ${bold(dir)}`)));
@@ -109,7 +108,7 @@ export function render(raw: Report, color: boolean, fixed = false): string {
 /** The answer as a task for an AI coding agent, short enough to paste into its chat. Nothing if there is no change to make. */
 export function forAgent(raw: Report): string | undefined {
   const report = clean(raw);
-  const { target, folder, state, live, findings, unreadable, upgrade } = report;
+  const { target, folder, state, live, findings, upgrade } = report;
   // A removed event field is the one problem that the app has to solve without an upgrade.
   const byHand = findings.length > 0 && findings.every(({ api }) => api.startsWith('EventResponse.'));
   if (!live || state === 'works' || !(upgrade || byHand)) return undefined;
@@ -127,7 +126,6 @@ export function forAgent(raw: Report): string | undefined {
     `It uses ${target.name} ${live.sdk.version}. Stillpays tested this version on Stellar's test network and found lines that ${state === 'broken' ? 'fail' : 'can fail'}.`,
     ...byCheck(report).flatMap(([check, group]) => ['', effectOf(check, live.checks),
       ...list(group.map(({ file, line, api, sure }) => `${file}:${line}: ${api}${sure ? '' : ' (type unknown, so first check that this is the Stellar SDK)'}`))]),
-    ...(unreadable.length ? ['', 'These files may use the SDK too. Check them by hand:', ...list(unreadable)] : []),
     ...(addressNote(report) ? ['', `Ask me first: can a W... address reach this app, because people can enter one or because it shows other people's transactions? SDK ${upgrade?.version ?? live.sdk.version} cannot create or show these new addresses. If the answer is yes, use ${live.current.version}.`] : []),
     '', 'Steps:', ...steps.flatMap(([first, ...rest], i) => [`${i + 1}. ${first}`, ...rest.map((line) => `   ${line}`)]),
   ].join('\n');

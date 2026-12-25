@@ -78,12 +78,56 @@ test('reads the app\'s own code in src/build, but not what a build wrote', () =>
   assert.deepEqual(find({ 'src/build/a.ts': code, 'build/b.js': code, 'dist/c.js': code }), [{ file: 'src/build/a.ts', line: 2, sure: true }]);
 });
 
-test('lists a Vue file that calls a failed function without naming the SDK', () => {
-  const root = realpathSync(project({
-    'Pay.vue': `<script>import { server } from './stellar'; server.getTransaction('h')</script>`,
-    'Menu.vue': `<script>server.from('h')</script>`,
-  }));
-  assert.deepEqual(openApp(root, root, sdk, [], new Set(['RpcServer.getTransaction', 'Client.from'])).unreadable, ['Pay.vue']);
+test('reads the code in Vue, Svelte and Astro files, and gives the line in the whole file', () => {
+  assert.deepEqual(find({
+    'src/lib/stellar.ts': `import { rpc } from '@stellar/stellar-sdk';\nexport const server = new rpc.Server('x');`,
+    'src/Pay.vue': `<template>\n  <p title="a > b">server.getTransaction(h)</p>\n</template>
+<script lang="ts">import { server } from '@/lib/stellar';</script>
+<script setup lang="ts" generic="T extends Array<string>">\nconst read = (h: string) => server.getTransaction(h);\n</script>`,
+    'src/Pay.svelte': `<!-- <script>server.getTransaction('old')</script> -->\n<script>\r\n  import { server } from '$lib/stellar';\r\n  $: result = server.getTransaction('h');\r\n</script>`,
+    'src/pay.astro': `---\nimport { server } from './lib/stellar';\nif (!Astro.url) return;\nconst result = await server.getTransaction('h');\n---\n<b>{result.status}</b>
+<script>\n  import { rpc } from '@stellar/stellar-sdk';\n  const server = { getTransaction: (h: string) => h };\n  server.getTransaction('mine');\n  new rpc.Server('x').getTransaction('h');\n</script>`,
+  }).sort((x, y) => x.file.localeCompare(y.file) || x.line - y.line), [
+    { file: 'src/pay.astro', line: 4, sure: true }, { file: 'src/pay.astro', line: 11, sure: true },
+    { file: 'src/Pay.svelte', line: 4, sure: true }, { file: 'src/Pay.vue', line: 6, sure: true },
+  ]);
+});
+
+test('follows an object without a type back to what the app puts into it', () => {
+  assert.deepEqual(find({
+    'wait.js': `export const wait = (server, hash) => server.getTransaction(hash);`,
+    'shop.js': `export class Shop {\n  constructor(server) { this.server = server || null; }\n  read(h) { return this.server.getTransaction(h); }\n}`,
+    'late.ts': `import { rpc } from '@stellar/stellar-sdk';\nlet server: any;\nexport const open = () => { server = new rpc.Server('x'); };\nexport const read = () => server.getTransaction('h');`,
+    'main.js': `import { rpc } from '@stellar/stellar-sdk';\nimport { wait } from './wait';\nimport { Shop } from './shop';\nconst node = new rpc.Server('x');\nwait(node, 'h');\nnew Shop(node).read('h');`,
+  }).sort((x, y) => x.file.localeCompare(y.file)), [
+    { file: 'late.ts', line: 4, sure: true }, { file: 'shop.js', line: 3, sure: true }, { file: 'wait.js', line: 1, sure: true },
+  ]);
+});
+
+test('knows the SDK behind a default import, which versions up to 15 give no type', () => {
+  const old = project({
+    'node_modules/@stellar/stellar-sdk/package.json': `{ "name": "@stellar/stellar-sdk", "version": "13.3.0", "types": "./index.d.ts" }`,
+    'node_modules/@stellar/stellar-sdk/index.d.ts': `export * as rpc from './rpc';\ndeclare const _default: any;\nexport default _default;`,
+    'node_modules/@stellar/stellar-sdk/rpc.d.ts': `export declare class RpcServer { constructor(url: string); getTransaction(h: string): void; }\nexport { RpcServer as Server };`,
+  });
+  assert.deepEqual(find({
+    'a.ts': `import StellarSdk from '@stellar/stellar-sdk';\nnew StellarSdk.rpc.Server('x').getTransaction('h');`,
+  }, ['RpcServer.getTransaction'], { ...sdk, version: '13.3.0', dir: realpathSync(old) }), [{ file: 'a.ts', line: 2, sure: true }]);
+});
+
+test('does not guess in a file that uses the other SDK package', () => {
+  assert.deepEqual(find({
+    'a.ts': `import { rpc } from 'stellar-sdk';\nnew rpc.Server('x').getTransaction('h');`,
+    'b.ts': `import { rpc } from '@stellar/stellar-sdk/rpc';\nimport { server } from 'stellar-sdk';\nserver.getTransaction('h');`,
+  }), [{ file: 'b.ts', line: 3, sure: false }]);
+});
+
+test('without a type, a common name counts only where the line looks like the SDK', () => {
+  const lines = (code: string, api: string) => find({ 'a.js': code }, [api]).map(({ line, sure }) => [line, sure]);
+  assert.deepEqual(lines(`export const pay = async (tx, res) => {\n  await tx.sign();\n  await tx.send();\n  res.send();\n  tx.send('x');\n};`, 'AssembledTransaction.send'), [[3, false]]);
+  assert.deepEqual(lines(`export const list = (server, state) => [\n  server.payments().limit(5),\n  state.payments,\n  state.payments('x'),\n];`, 'HorizonServer.payments'), [[2, false]]);
+  assert.deepEqual(lines(`import { contract, db } from './made';\ncontract.Client.from({ contractId: 'C' });\ndb.from('table');`, 'Client.from'), [[2, false]]);
+  assert.deepEqual(lines(`export const send = (server, wallet) => {\n  server.sendTransaction('x');\n  wallet.sendTransaction('x');\n};`, 'RpcServer.sendTransaction'), [[2, false]]);
 });
 
 test('names the network functions that the app calls and no check covers', () => {

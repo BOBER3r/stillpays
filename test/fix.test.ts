@@ -88,21 +88,38 @@ test('leaves a SorobanRpc that is not from the SDK alone', () => {
   assert.deepEqual(plan.edits.map((e) => e.file), ['package.json']);
 });
 
+test('changes the code in a Vue file, and lists what is left there', () => {
+  const file = (name: string) => `<template>\n  <p>SorobanRpc 💸</p>\n</template>\n<script setup>\nimport { ${name} } from '${NAME}';\nnew SorobanRpc.Server('x').gone();\n</script>\n`;
+  const { root, plan, read } = upgrade({ 'src/Pay.vue': file('SorobanRpc') });
+  apply(root, plan.edits);
+  assert.equal(read('src/Pay.vue'), file('rpc as SorobanRpc'));
+  assert.deepEqual(plan.left.map(({ file, line }) => ({ file, line })), [{ file: 'src/Pay.vue', line: 6 }]);
+});
+
 test('lists what it cannot change, with the line, and not the errors that were there before', () => {
   const { plan } = upgrade({
-    'a.ts': `import { rpc } from '${NAME}';\nconst before: number = 'already wrong';\nnew rpc.Server('x').gone();`,
+    // The third line was wrong before too. The new SDK only gives the class another name in the message.
+    'a.ts': `import { rpc } from '${NAME}';\nconst before: number = 'already wrong';\nconst same: number = new rpc.Server('x');\nnew rpc.Server('x').gone();`,
   });
-  assert.deepEqual(plan.left.map(({ file, line }) => ({ file, line })), [{ file: 'a.ts', line: 3 }]);
+  assert.deepEqual(plan.left.map(({ file, line }) => ({ file, line })), [{ file: 'a.ts', line: 4 }]);
   assert.match(plan.left[0]!.message, /gone/);
 });
 
-test('lists a pinned version, a second SDK entry and a Vue file, because it leaves them alone', () => {
+// TypeScript adds "Did you mean ...?" to the first ten unknown names only, and gives the error another number then.
+test('an old error is not a new one because TypeScript has a hint for it this time', () => {
+  const { plan } = upgrade({
+    'a.ts': Array.from({ length: 10 }, (_, i) => `const store${i} = 0; $store${i};`).join('\n'),
+    'b.ts': 'const events = 0; $events.pagingToken;',
+  });
+  assert.deepEqual(plan.left, []);
+});
+
+test('lists a pinned version and a second SDK entry, because it leaves them alone', () => {
   const { plan } = upgrade({
     'package.json': `{\n  "dependencies": { "stellar-sdk": "^12.0.0", "${NAME}": "^14.0.0" },\n  "overrides": { "${NAME}": "12.3.0" }\n}`,
-    'App.vue': `<script>import { SorobanRpc } from 'stellar-sdk'</script>`,
   }, 'stellar-sdk');
   assert.deepEqual(plan.edits, []);
-  assert.deepEqual(plan.left.map(({ file, line }) => `${file}:${line}`), ['package.json:3', 'package.json:2', 'App.vue:1']);
+  assert.deepEqual(plan.left.map(({ file, line }) => `${file}:${line}`), ['package.json:3', 'package.json:2']);
 });
 
 test('writes nothing when a file has changes that are not committed', () => {

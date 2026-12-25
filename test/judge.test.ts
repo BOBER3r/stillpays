@@ -23,8 +23,8 @@ const result = (version: string, failing: Record<string, LiveCheck['verdict']> =
 });
 
 const PAY = `import { rpc } from '${NAME}';\nexport const read = (h: string) => new rpc.Server('x').getTransaction(h);`;
-function report(code: string, live: LiveResult | Error, smallest: LiveResult | Error = result('16.4.1'), file = 'a.ts') {
-  const root = realpathSync(project({ 'package.json': `{ "dependencies": { "${NAME}": "13.3.0" } }`, [file]: code }));
+function report(code: string, live: LiveResult | Error, smallest: LiveResult | Error = result('16.4.1')) {
+  const root = realpathSync(project({ 'package.json': `{ "dependencies": { "${NAME}": "13.3.0" } }`, 'a.ts': code }));
   return judge(root, { dir: root, name: NAME, source: NAME, range: '13.3.0', version: '13.3.0' }, live, smallest, [root]);
 }
 const old = result('13.3.0', { 'own-result': 'broken', 'latest-ledger': 'broken', 'read-muxed': 'broken' });
@@ -67,11 +67,9 @@ test('listing transactions: broken if the SDK cannot read even its own payment, 
   assert.match(render(sometimes, false), /^AT RISK .*\n\n .*fails as soon as/);
 });
 
-test('unclear: only the name matches, or the file cannot be read', () => {
+test('unclear: only the name matches', () => {
   const byName = report('export const read = (server: any) => server.getTransaction();', old);
-  const vue = report(`<script>import { rpc } from '${NAME}'</script>`, old, undefined, 'App.vue');
-  assert.deepEqual([byName.state, vue.state, exitCode([byName])], ['unclear', 'unclear', 2]);
-  assert.match(render(vue, false), /App\.vue/);
+  assert.deepEqual([byName.state, exitCode([byName])], ['unclear', 2]);
 });
 
 test('untested: the network failed on something the app uses', () => {
