@@ -32,6 +32,9 @@ const DEPENDS_ON_DATA = new Set(['client', 'events', 'transactions', 'read-muxed
 const DEPENDS_ON_ORIGIN = 'open-transaction';
 const FIELD_WITHOUT_FIX = 'EventResponse.inSuccessfulContractCall';
 
+/** A version that cannot read even its own ordinary payment cannot read any other transaction, so every list of them fails too. */
+export const everyListFails = (checks: LiveCheck[]) => checks.some((check) => check.id === 'own-result' && check.verdict === 'broken');
+
 /** The most serious check that did not pass for a function. Checks are listed from most to least serious. */
 export const worst = (checks: LiveCheck[], api: string) =>
   checks.find((check) => check.verdict === 'broken' && check.api.includes(api)) ??
@@ -41,7 +44,7 @@ export function stateOf(checks: LiveCheck[], findings: Finding[], unreadable: st
   const hit = (sure: boolean) => findings.filter((finding) => finding.sure === sure).map((finding) => worst(checks, finding.api)!);
   const failed = hit(true).filter((check) => check.verdict === 'broken');
   const [byOrigin, certain] = [failed.filter((check) => check.id === DEPENDS_ON_ORIGIN), failed.filter((check) => check.id !== DEPENDS_ON_ORIGIN)];
-  if (certain.some((check) => !DEPENDS_ON_DATA.has(check.id))) return 'broken';
+  if (certain.some((check) => !DEPENDS_ON_DATA.has(check.id) || (check.id === 'transactions' && everyListFails(checks)))) return 'broken';
   if (certain.length) return 'risk';
   // Without the payment nothing after it was tried.
   if (hit(true).length > failed.length || checks.some((check) => check.id === 'payment' && check.verdict !== 'works')) return 'untested';

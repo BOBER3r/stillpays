@@ -1,5 +1,5 @@
 // Turns a report into plain text. The answer for this app comes first, the evidence after it.
-import { type Report, type State, worst } from './judge.js';
+import { everyListFails, type Report, type State, worst } from './judge.js';
 import type { LiveCheck } from './live.js';
 
 const EXPLORER = 'https://stellar.expert/explorer/testnet';
@@ -28,6 +28,8 @@ const EFFECT: Record<string, string> = {
   'open-transaction': 'Opening a transaction from someone else fails if it uses one of the new kinds. Check this if the app is a wallet, a relay or takes transactions from another service. Transactions that the app built itself are fine.',
 };
 
+const EVERY_LIST_FAILS = 'The list fails every time, because this version cannot read the result of any current transaction.';
+
 /** From the SDK's RELEASE_POLICY.md. */
 const SUPPORT: Record<string, string> = { 16: 'supported until 2027-03-31, needs Node 22', 17: 'the active version, needs Node 22.12' };
 const SHOWN = 8;
@@ -55,7 +57,8 @@ export function render(raw: Report, color: boolean, fixed = false): string {
 
   const groups = Map.groupBy(findings, (finding) => worst(live.checks, finding.api)!);
   for (const [check, group] of [...groups].sort(([a], [b]) => live.checks.indexOf(a) - live.checks.indexOf(b))) {
-    out.push('', `  ${check.verdict === 'untested' ? `Not tested: ${check.what}` : EFFECT[check.id] ?? check.what}`);
+    const effect = check.id === 'transactions' && everyListFails(live.checks) ? EVERY_LIST_FAILS : EFFECT[check.id] ?? check.what;
+    out.push('', `  ${check.verdict === 'untested' ? `Not tested: ${check.what}` : effect}`);
     for (const { file, line, code, sure } of group) out.push(at(file, line, dim(code) + (sure ? '' : yellow('  (check by hand: type unknown)'))));
   }
   if (unreadable.length && state !== 'works') out.push('', '  May use the SDK, but Stillworks cannot read this kind of file:', ...unreadable.map((file) => `    ${bold(file)}`));

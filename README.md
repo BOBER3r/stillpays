@@ -132,7 +132,7 @@ Below that it lists every check, with a link to the payment it made. With `--fix
 |---|---|:---:|
 | **WORKS** | Stillworks found nothing in your code that fails | 0 |
 | **BROKEN** | A line uses something that fails every time | 1 |
-| **AT RISK** | A line fails as soon as the data holds something new. Depending on the function, that is rare or [every time](#what-breaks) | 1 |
+| **AT RISK** | A line fails as soon as the data holds something new, such as a [new kind of transaction](#what-breaks) | 1 |
 | **CHECK BY HAND** | It depends on something that Stillworks can't see. It says what | 2 |
 | **COULD NOT TEST** | The network didn't respond, or it isn't clear which SDK version you use | 2 |
 
@@ -191,6 +191,8 @@ The dates are from [Stellar's version list](https://developers.stellar.org/docs/
 | `getLatestLedger` | 15.1.0 to 16.3.1, 17.0.0 to 17.2.1 | every time |
 | `getLedgers` | 14.3.0 to 16.3.1, 17.0.0 to 17.2.1 | 10 of 10 ledgers |
 
+All four fail every time on these versions, so Stillworks reports them as BROKEN.
+
 From 14.0.0 on, every version read all 50 transactions. So the three new kinds of 2026 are still rare on mainnet, and an app on SDK 14 that only sends payments has some time left.
 
 **Two breaks give no error at all.** The network stopped sending `pagingToken` and, since Protocol 30, `inSuccessfulContractCall` on events, though many SDK versions still promise them. The second one is missing on every version, also the current one. Code that keeps only events where it is true now drops every event. Stillworks looks for code that reads these fields.
@@ -212,7 +214,7 @@ I read the code behind all 11 broken ones. 10 are real, and one is a false alarm
 
 | What | Result |
 |---|---:|
-| Unit tests, on Node 22 and 24 | **80 of 80** pass |
+| Unit tests, on Node 22 and 24 | **81 of 81** pass |
 | Planted faults: one line of Stillworks broken at a time ([list](metrics/faults.mjs)) | **16 of 16** noticed by the tests |
 | Hand check of the BROKEN answers in the survey | **10 of 11** right |
 | Fix tried on copies of three real projects: new type errors that Stillworks had listed | **9 of 9** |
