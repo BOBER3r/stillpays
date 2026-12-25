@@ -29,7 +29,6 @@
    },
    "mainnet": {
     "transactions": 0,
-    "eventPages": 10,
     "latestLedger": true
    }
   },
@@ -58,7 +57,6 @@
    },
    "mainnet": {
     "transactions": 0,
-    "eventPages": 10,
     "latestLedger": true
    }
   },
@@ -87,7 +85,6 @@
    },
    "mainnet": {
     "transactions": 0,
-    "eventPages": 10,
     "latestLedger": true
    }
   },
@@ -116,7 +113,6 @@
    },
    "mainnet": {
     "transactions": 0,
-    "eventPages": 10,
     "latestLedger": true
    }
   },
@@ -146,7 +142,6 @@
    },
    "mainnet": {
     "transactions": 0,
-    "eventPages": 10,
     "latestLedger": true,
     "transactionPages": 0
    }
@@ -177,7 +172,6 @@
    },
    "mainnet": {
     "transactions": 0,
-    "eventPages": 10,
     "latestLedger": true,
     "transactionPages": 0
    }
@@ -208,7 +202,6 @@
    },
    "mainnet": {
     "transactions": 0,
-    "eventPages": 10,
     "latestLedger": true,
     "transactionPages": 0
    }
@@ -239,7 +232,6 @@
    },
    "mainnet": {
     "transactions": 0,
-    "eventPages": 10,
     "latestLedger": true,
     "transactionPages": 0
    }
@@ -270,7 +262,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": true,
     "transactionPages": 10
    }
@@ -300,7 +291,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": true,
     "transactionPages": 10
    }
@@ -330,7 +320,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": true,
     "transactionPages": 10
    }
@@ -361,7 +350,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": true,
     "transactionPages": 10,
     "ledgerPages": 0
@@ -393,7 +381,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": true,
     "transactionPages": 10,
     "ledgerPages": 0
@@ -425,7 +412,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": true,
     "transactionPages": 10,
     "ledgerPages": 0
@@ -457,7 +443,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": true,
     "transactionPages": 10,
     "ledgerPages": 0
@@ -489,7 +474,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": true,
     "transactionPages": 10,
     "ledgerPages": 0
@@ -521,7 +505,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": true,
     "transactionPages": 10,
     "ledgerPages": 0
@@ -553,7 +536,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": false,
     "transactionPages": 10,
     "ledgerPages": 0
@@ -585,7 +567,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": false,
     "transactionPages": 10,
     "ledgerPages": 0
@@ -617,7 +598,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": false,
     "transactionPages": 10,
     "ledgerPages": 0
@@ -649,7 +629,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": false,
     "transactionPages": 10,
     "ledgerPages": 0
@@ -681,7 +660,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": false,
     "transactionPages": 10,
     "ledgerPages": 0
@@ -713,7 +691,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": false,
     "transactionPages": 10,
     "ledgerPages": 0
@@ -745,7 +722,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": true,
     "transactionPages": 10,
     "ledgerPages": 10
@@ -777,7 +753,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": true,
     "transactionPages": 10,
     "ledgerPages": 10
@@ -809,7 +784,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": false,
     "transactionPages": 10,
     "ledgerPages": 0
@@ -841,7 +815,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": false,
     "transactionPages": 10,
     "ledgerPages": 0
@@ -873,7 +846,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": false,
     "transactionPages": 10,
     "ledgerPages": 0
@@ -905,7 +877,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": false,
     "transactionPages": 10,
     "ledgerPages": 0
@@ -937,7 +908,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": false,
     "transactionPages": 10,
     "ledgerPages": 0
@@ -969,7 +939,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": true,
     "transactionPages": 10,
     "ledgerPages": 10
@@ -1001,7 +970,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": true,
     "transactionPages": 10,
     "ledgerPages": 10
@@ -1033,7 +1001,6 @@
    },
    "mainnet": {
     "transactions": 50,
-    "eventPages": 10,
     "latestLedger": true,
     "transactionPages": 10,
     "ledgerPages": 10

@@ -10,7 +10,6 @@ import { installSdk, testLive } from '../dist/src/live.js';
 
 const NAME = '@stellar/stellar-sdk';
 const MAINNET = 'https://mainnet.sorobanrpc.com';
-const XLM = 'CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA';
 const json = async (url, body) => {
   const response = await fetch(url, { ...(body && { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }), signal: AbortSignal.timeout(30_000) });
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
@@ -93,7 +92,6 @@ async function onMainnet(versions) {
     };
     read[version] = {
       transactions: await count(hashes, (hash) => rpc.getTransaction(hash)),
-      eventPages: await count(pages, (startLedger) => rpc.getEvents({ startLedger, filters: [{ type: 'contract', contractIds: [XLM] }], limit: 200 })),
       latestLedger: await count([0], () => rpc.getLatestLedger()) === 1,
       // Missing if this version does not have the function yet.
       ...(rpc.getTransactions && { transactionPages: await count(pages, (startLedger) => rpc.getTransactions({ startLedger, pagination: { limit: 100 } })) }),

@@ -190,10 +190,11 @@ The dates are from [Stellar's version list](https://developers.stellar.org/docs/
 | `getTransactions` | 12.3.0 to 13.3.0 | 10 of 10 pages |
 | `getLatestLedger` | 15.1.0 to 16.3.1, 17.0.0 to 17.2.1 | every time |
 | `getLedgers` | 14.3.0 to 16.3.1, 17.0.0 to 17.2.1 | 10 of 10 ledgers |
+| `getEvents`, transfers of the 10 busiest tokens | 13.3.0 and older | 93 of 99 lists |
 
-All four fail every time on these versions, so Stillworks reports them as BROKEN.
+The first four fail every time on these versions, so Stillworks reports them as BROKEN. `getEvents` is AT RISK, because a list fails only if one of its transfers involves a liquidity pool or a claimable balance. For XLM and USDC that was every list. The share changes with the tokens that are busy: three runs gave 86% to 94%.
 
-From 14.0.0 on, every version read all 50 transactions. So the three new kinds of 2026 are still rare on mainnet, and an app on SDK 14 that only sends payments has some time left.
+From 14.0.0 on, every version read all 50 transactions and all 99 lists. So the three new kinds of 2026 are still rare on mainnet, and an app on SDK 14 that only sends payments has some time left.
 
 **Two breaks give no error at all.** The network stopped sending `pagingToken` and, since Protocol 30, `inSuccessfulContractCall` on events, though many SDK versions still promise them. The second one is missing on every version, also the current one. Code that keeps only events where it is true now drops every event. Stillworks looks for code that reads these fields.
 
@@ -220,7 +221,7 @@ I read the code behind all 11 broken ones. 10 are real, and one is a false alarm
 | Fix tried on copies of three real projects: new type errors that Stillworks had listed | **9 of 9** |
 | SDK versions tested live, with 99.1% of the downloads ([data](metrics/results.json)) | **33** |
 
-The charts and the numbers about SDK versions come from two scripts. `node metrics/measure.mjs` measures everything again in about 4 minutes, and `node metrics/charts.mjs` draws the charts.
+The charts and the numbers about SDK versions come from three scripts. `node metrics/measure.mjs` measures the versions again in about 4 minutes, `node metrics/events.mjs` the lists of token transfers in about 2, and `node metrics/charts.mjs` draws the charts.
 
 These transactions show each new kind on testnet:
 
