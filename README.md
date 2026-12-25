@@ -2,6 +2,8 @@
 
 Finds out if a Stellar app still works after the network upgrades. It makes a real testnet payment with the app's exact SDK version, shows the lines of code that fail, and can fix the version. As a command, a web page and a GitHub Action.
 
+**Try it: [stillpays.dev](https://stillpays.dev)**
+
 [![CI](https://github.com/BOBER3r/stillpays/actions/workflows/ci.yml/badge.svg)](https://github.com/BOBER3r/stillpays/actions/workflows/ci.yml)
 [![SDK versions tested live: 49](https://img.shields.io/badge/SDK_versions_tested_live-49-0b7a4b.svg)](#what-breaks)
 [![Planted faults: 24 of 24 noticed](https://img.shields.io/badge/planted_faults-24_of_24_noticed-0b7a4b.svg)](#how-it-was-tested)
@@ -102,11 +104,13 @@ The job fails on BROKEN and AT RISK. Without a certain answer it only shows a wa
 
 ### In a browser
 
+[stillpays.dev](https://stillpays.dev) is the page in the film. Below the coffee shop, paste the address of a public GitHub repo. The page runs the same code as the command, so it shows the lines that fail in seconds. "Prove it" then runs the whole live test in your browser: it pays with the app's SDK version, and shows what the app would see next to what the network says. "Copy for your AI agent" copies the lines, the reason and the exact change as a short task for a coding agent.
+
+To run the page yourself:
+
 ```bash
 npm run build && npm ci --prefix web && npm start --prefix web    # then open http://localhost:4173
 ```
-
-This is the page in the film. Below the coffee shop, paste the address of a public GitHub repo. The page runs the same code as the command, so it shows the lines that fail in seconds. "Prove it" then runs the whole live test in your browser: it pays with the app's SDK version, and shows what the app would see next to what the network says. "Copy for your AI agent" copies the lines, the reason and the exact change as a short task for a coding agent.
 
 ## What it tells you
 

@@ -1,0 +1,10 @@
+// Puts web/dist on https://stillpays.dev, without any server code: npx wrangler deploy
+{
+  "name": "stillpays",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "dist" },
+  "routes": [
+    { "pattern": "stillpays.dev", "custom_domain": true },
+    { "pattern": "www.stillpays.dev", "custom_domain": true }
+  ]
+}

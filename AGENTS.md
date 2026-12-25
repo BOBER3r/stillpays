@@ -5,7 +5,7 @@ A command-line tool that tests one app's exact Stellar SDK version on testnet an
 ## Commands
 - `npm ci`, then `npm test`: build and unit tests. No network.
 - `npm run check -- <folder>`: a full run on testnet, about half a minute.
-- `npm start --prefix web`: the web page. Run `npm run build` and `npm ci --prefix web` first, because the page uses the built tool. Type check: `npx tsc -p web`.
+- `npm start --prefix web`: the web page. Run `npm run build` and `npm ci --prefix web` first, because the page uses the built tool. Type check: `npx tsc -p web`. After `npm run build --prefix web`, `npx wrangler deploy` in `web/` puts it on stillpays.dev.
 - `npm run build && node metrics/measure.mjs && node metrics/charts.mjs`: measure the numbers in the README again and draw its charts. `node metrics/events.mjs` counts the lists of token transfers that fail. `node metrics/faults.mjs` breaks one line at a time and checks that the tests notice.
 - `npm run demo`: the sample app, then a full run on it. It ends with exit code 1, because the sample is broken on purpose.
 - `cargo test` in `contracts/canary`: contract tests.
