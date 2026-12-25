@@ -9,7 +9,7 @@ process.chdir(import.meta.dirname);
 mkdirSync('dist/sdk', { recursive: true });
 cpSync('index.html', 'dist/index.html');
 cpSync('../metrics/results.json', 'dist/results.json');
-cpSync('../wasm/stillworks_canary.wasm', 'dist/canary.wasm');
+cpSync('../wasm/stillpays_canary.wasm', 'dist/canary.wasm');
 
 /** Every file in a folder that `wanted` accepts, by its path from `root`. */
 const pack = (root, folders, wanted) => Object.fromEntries(folders.map((folder) => join(root, folder)).filter(existsSync).flatMap((folder) =>

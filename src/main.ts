@@ -14,7 +14,7 @@ import { annotations, render } from './report.js';
 
 const HELP = `Does your Stellar app still work after the latest network upgrades?
 
-  stillworks <folder or GitHub address>
+  stillpays <folder or GitHub address>
 
 Installs your exact SDK version in a separate folder, sends a real payment with it on testnet,
 and shows the lines in your code that use whatever failed. It never runs your app.
@@ -24,7 +24,7 @@ and shows the lines in your code that use whatever failed. It never runs your ap
   --json   machine-readable result
   --help   this text
 
-Exit code: 0 works, 1 broken or at risk, 2 no certain answer, 3 the network is newer than this version of Stillworks.
+Exit code: 0 works, 1 broken or at risk, 2 no certain answer, 3 the network is newer than this version of Stillpays.
 With --fix it is still about the app before the change.`;
 
 /** The oldest supported release line. It needs the fewest code changes, and every run tests that it still works. */
@@ -51,7 +51,7 @@ export async function main(args: string[], install = installSdk, test = testLive
   if (network <= KNOWN_PROTOCOL) return answer(root, targets, values, install, (installs) => testOrRecall(installs, test, say), say);
   // After an upgrade even the current SDK can fail. That must not look like a short outage.
   const code = await answer(root, targets, values, install, test, say).catch((error: Error) => { console.error(error.message); return 2; });
-  console.error(`\nTestnet now runs Protocol ${network}, and this version of Stillworks knows the changes up to Protocol ${KNOWN_PROTOCOL}. Update Stillworks and run it again.`);
+  console.error(`\nTestnet now runs Protocol ${network}, and this version of Stillpays knows the changes up to Protocol ${KNOWN_PROTOCOL}. Update Stillpays and run it again.`);
   return code === 1 ? 1 : 3;
 }
 
@@ -90,7 +90,7 @@ async function answer(root: string, targets: Target[], values: { quick?: boolean
 function open(where: string, say: (text: string) => void): string {
   if (existsSync(where)) return resolve(where);
   if (!/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/.test(where)) throw new Error(`"${where}" is not a folder or a GitHub address`);
-  const dir = join(mkdtempSync(join(tmpdir(), 'stillworks-app-')), basename(where));
+  const dir = join(mkdtempSync(join(tmpdir(), 'stillpays-app-')), basename(where));
   say(`Copying ${where}...`);
   execFileSync('git', ['clone', '--quiet', '--depth', '1', where, dir], {
     stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, GIT_TERMINAL_PROMPT: '0' }, timeout: 120_000, // fail instead of asking for a password

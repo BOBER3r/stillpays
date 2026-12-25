@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stillworks: does your Stellar app still work?</title>
+<title>Stillpays: does your Stellar app still work?</title>
 <meta name="description" content="Buy a coffee on Stellar testnet with an older SDK. The app says the payment failed. The shop has the money.">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="main.js"></script>
 </head>
 <body>
 <header>
-  <strong>Stillworks</strong>
-  <a href="https://github.com/BOBER3r/stillworks">Code on GitHub</a>
+  <strong>Stillpays</strong>
+  <a href="https://github.com/BOBER3r/stillpays">Code on GitHub</a>
 </header>
 
 <main>
@@ -22,7 +22,7 @@
       <fieldset>
         <legend>The shop’s app uses Stellar SDK</legend>
         <label><input type="radio" name="sdk" value="sdk-13" checked><span>13.3.0, from 2025</span></label>
-        <label><input type="radio" name="sdk" value="sdk-16"><span>16.4.1, what Stillworks upgrades to</span></label>
+        <label><input type="radio" name="sdk" value="sdk-16"><span>16.4.1, what Stillpays upgrades to</span></label>
       </fieldset>
     </div>
 
@@ -64,10 +64,10 @@
 
     <h2>On your computer, or every week on GitHub</h2>
     <p>The command does the same for private code, installs the exact SDK version from your lockfile, and can apply the upgrade. It needs Node 22.12 or newer.</p>
-<pre><code>git clone https://github.com/BOBER3r/stillworks
-cd stillworks &amp;&amp; npm ci
+<pre><code>git clone https://github.com/BOBER3r/stillpays
+cd stillpays &amp;&amp; npm ci
 npm run check -- ../my-app</code></pre>
-    <p>There is also a <a href="https://github.com/BOBER3r/stillworks#on-github">GitHub Action</a> that marks the lines in a pull request.</p>
+    <p>There is also a <a href="https://github.com/BOBER3r/stillpays#on-github">GitHub Action</a> that marks the lines in a pull request.</p>
 
     <h2>How common it is</h2>
     <p>On 24 December 2026 I ran it on 57 active public projects that use SDK 15 or older. Each square is one project.</p>

@@ -37,7 +37,7 @@ const FAULTS = [
 
 /** Runs the tests on a copy, broken if there is a fault. Tells if they passed. */
 function passes([, file, line, broken, tests]) {
-  const copy = mkdtempSync(join(tmpdir(), 'stillworks-fault-'));
+  const copy = mkdtempSync(join(tmpdir(), 'stillpays-fault-'));
   cpSync(join(repo, 'dist'), join(copy, 'dist'), { recursive: true });
   for (const name of ['node_modules', 'wasm', 'metrics', 'package.json']) symlinkSync(join(repo, name), join(copy, name));
   if (file) {

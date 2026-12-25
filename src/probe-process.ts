@@ -20,7 +20,7 @@ const require = createRequire(`${sdkDir}/`);
 const types = ['rpc', 'soroban'].map((folder) => join(dirname(require.resolve(sdkName)).replace(/cjs$/, 'esm'), folder, 'api.d.ts')).find(existsSync);
 const eventTypes = types ? readFileSync(types, 'utf8') : '';
 const checks = await probe({
-  S: require(sdkName), accounts, wasm: readFileSync(new URL('../../wasm/stillworks_canary.wasm', import.meta.url)),
+  S: require(sdkName), accounts, wasm: readFileSync(new URL('../../wasm/stillpays_canary.wasm', import.meta.url)),
   typesMention: (field) => new RegExp(`\\b${field}\\??:`).test(eventTypes),
 }, nextLine(), (paid) => print({ paid }));
 // Some SDK versions keep a connection open, so the process has to end itself.

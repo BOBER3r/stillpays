@@ -1,4 +1,4 @@
-# Working on Stillworks
+# Working on Stillpays
 
 A command-line tool that tests one app's exact Stellar SDK version on testnet and shows which lines of the app are affected.
 
@@ -16,7 +16,7 @@ A command-line tool that tests one app's exact Stellar SDK version on testnet an
 | File | Job |
 |---|---|
 | `src/detect.ts` | Find each `package.json` that asks for the SDK, and the version its lockfile pins |
-| `src/live.ts` | Install that version in `~/.cache/stillworks`, run the canary and the probes. With `--quick`, look up `metrics/results.json` instead |
+| `src/live.ts` | Install that version in `~/.cache/stillpays`, run the canary and the probes. With `--quick`, look up `metrics/results.json` instead |
 | `src/network.ts` | Testnet's addresses and protocol, and what counts as a network problem |
 | `src/canary.ts` | Make one new transaction of each 2026 kind |
 | `src/checks.ts` | The list of checks: what each one tests, and the SDK functions it covers |

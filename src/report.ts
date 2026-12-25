@@ -77,7 +77,7 @@ export function render(raw: Report, color: boolean, fixed = false): string {
     out.push('', `  ${check.verdict === 'untested' ? `Not tested: ${check.what}` : effectOf(check, live.checks)}`);
     for (const { file, line, code, sure } of group) out.push(at(file, line, dim(code) + (sure ? '' : yellow('  (check by hand: type unknown)'))));
   }
-  if (unreadable.length && state !== 'works') out.push('', '  May use the SDK, but Stillworks cannot read this kind of file:', ...unreadable.map((file) => `    ${bold(file)}`));
+  if (unreadable.length && state !== 'works') out.push('', '  May use the SDK, but Stillpays cannot read this kind of file:', ...unreadable.map((file) => `    ${bold(file)}`));
 
   if (alsoUsed.length) out.push('', `  Also used, and not covered by any check: ${alsoUsed.join(', ')}`);
   if (target.usedBy) out.push('', '  Not checked, because these get the SDK through this package:', ...limited(target.usedBy.map((dir) => `    ${bold(dir)}`)));
@@ -85,7 +85,7 @@ export function render(raw: Report, color: boolean, fixed = false): string {
   if (upgrade) {
     out.push('', `  Fix: upgrade to ${bold(upgrade.version)}. ${better ? 'It can read everything on the network today' : 'It passed every check'} ${dim(`(${SUPPORT[parseInt(upgrade.version)]})`)}`);
     if (note) out.push(`  ${note}`);
-    out.push(`  ${fixed ? 'Changed' : 'Stillworks can change'} ${count(upgrade.edits.length, 'line')}:`);
+    out.push(`  ${fixed ? 'Changed' : 'Stillpays can change'} ${count(upgrade.edits.length, 'line')}:`);
     out.push(...limited(upgrade.edits.map(({ file, line, from, to }) => at(file, line, `${red(from)} -> ${green(to)}`))));
     if (upgrade.left.length) out.push(`  Left for you, ${count(upgrade.left.length, 'line')}:`, ...limited(upgrade.left.map(({ file, line, message }) => at(file, line, dim(message)))));
     else out.push('  Left for you: nothing that the type check can see.');
@@ -124,7 +124,7 @@ export function forAgent(raw: Report): string | undefined {
   ];
   return [
     `Make ${folder} work with the current Stellar network.`, '',
-    `It uses ${target.name} ${live.sdk.version}. Stillworks tested this version on Stellar's test network and found lines that ${state === 'broken' ? 'fail' : 'can fail'}.`,
+    `It uses ${target.name} ${live.sdk.version}. Stillpays tested this version on Stellar's test network and found lines that ${state === 'broken' ? 'fail' : 'can fail'}.`,
     ...byCheck(report).flatMap(([check, group]) => ['', effectOf(check, live.checks),
       ...list(group.map(({ file, line, api, sure }) => `${file}:${line}: ${api}${sure ? '' : ' (type unknown, so first check that this is the Stellar SDK)'}`))]),
     ...(unreadable.length ? ['', 'These files may use the SDK too. Check them by hand:', ...list(unreadable)] : []),

@@ -1924,7 +1924,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "stillworks-canary"
+name = "stillpays-canary"
 version = "0.1.0"
 dependencies = [
  "soroban-sdk",

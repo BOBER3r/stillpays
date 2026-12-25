@@ -17,7 +17,7 @@ export interface Upgrade { version: string; edits: Edit[]; left: Problem[] }
 
 export function planUpgrade({ root, files, program, sdk: own, unreadable }: App, target: Target, next: Sdk): Upgrade {
   const inApp = new Set(files);
-  const byHand = [...pins(root, target), ...unreadable.map((file) => ({ file, line: 1, message: 'Uses the SDK, but Stillworks cannot check this kind of file.' }))];
+  const byHand = [...pins(root, target), ...unreadable.map((file) => ({ file, line: 1, message: 'Uses the SDK, but Stillpays cannot check this kind of file.' }))];
   // With both package names listed, changed imports would use the other entry, which was not tested.
   if (listsBoth(target)) return { version: next.version, edits: [], left: byHand };
   const edits = [
@@ -40,7 +40,7 @@ function manifestEdits(root: string, target: Target, version: string): Edit[] {
 
 const NAMES_SDK = /"[^"]*stellar-(sdk|base)[^"]*":/;
 
-/** Entries that Stillworks leaves alone, although they can stop the upgrade. */
+/** Entries that Stillpays leaves alone, although they can stop the upgrade. */
 function pins(root: string, target: Target): Problem[] {
   const inManifests = [...new Set([root, target.dir])].map((dir) => join(dir, 'package.json')).filter(existsSync).flatMap((path) => {
     const text = readFileSync(path, 'utf8');

@@ -1,8 +1,8 @@
-# Stillworks
+# Stillpays
 
 Finds out if a Stellar app still works after the network upgrades. It makes a real testnet payment with the app's exact SDK version, shows the lines of code that fail, and can fix the version. As a command, a web page and a GitHub Action.
 
-[![CI](https://github.com/BOBER3r/stillworks/actions/workflows/ci.yml/badge.svg)](https://github.com/BOBER3r/stillworks/actions/workflows/ci.yml)
+[![CI](https://github.com/BOBER3r/stillpays/actions/workflows/ci.yml/badge.svg)](https://github.com/BOBER3r/stillpays/actions/workflows/ci.yml)
 [![SDK versions tested live: 49](https://img.shields.io/badge/SDK_versions_tested_live-49-0b7a4b.svg)](#what-breaks)
 [![Planted faults: 24 of 24 noticed](https://img.shields.io/badge/planted_faults-24_of_24_noticed-0b7a4b.svg)](#how-it-was-tested)
 [![Network: testnet only](https://img.shields.io/badge/network-testnet_only-f07b3f.svg)](#limits)
@@ -66,7 +66,7 @@ These are npm's own numbers: 456,219 downloads. I left out 154,894 more that com
 You need Node 22.12 or newer.
 
 ```bash
-git clone https://github.com/BOBER3r/stillworks && cd stillworks && npm ci
+git clone https://github.com/BOBER3r/stillpays && cd stillpays && npm ci
 npm run demo
 ```
 
@@ -91,14 +91,14 @@ on:
   workflow_dispatch:
   schedule: [{ cron: '0 6 * * 1' }]
 jobs:
-  stillworks:
+  stillpays:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: BOBER3r/stillworks@main
+      - uses: BOBER3r/stillpays@main
 ```
 
-The job fails on BROKEN and AT RISK. Without a certain answer it only shows a warning. It also fails when testnet runs a newer protocol than this version of Stillworks knows, so the next upgrade can't pass unnoticed.
+The job fails on BROKEN and AT RISK. Without a certain answer it only shows a warning. It also fails when testnet runs a newer protocol than this version of Stillpays knows, so the next upgrade can't pass unnoticed.
 
 ### In a browser
 
@@ -121,7 +121,7 @@ BROKEN  coffee-shop uses functions that fail on SDK 13.3.0
 
   Fix: upgrade to 16.4.1. It can read everything on the network today (supported until 2027-03-31, needs Node 22)
   It cannot create or show the new W... addresses. Take 17.5.0 instead if people can enter such an address in your app, or if it shows other people's transactions.
-  Stillworks can change 1 line:
+  Stillpays can change 1 line:
     package.json:9  "@stellar/stellar-sdk": "13.3.0" -> "@stellar/stellar-sdk": "^16.4.1"
   Left for you: nothing that the type check can see.
 ```
@@ -135,13 +135,13 @@ Below that it lists every check, with a link to the payment it made. With `--fix
 
 | Answer | Meaning | Exit code |
 |---|---|:---:|
-| **WORKS** | Stillworks found nothing in your code that fails | 0 |
+| **WORKS** | Stillpays found nothing in your code that fails | 0 |
 | **BROKEN** | A line uses something that fails every time | 1 |
 | **AT RISK** | A line fails as soon as the data holds something new, such as a [new kind of transaction](#what-breaks) | 1 |
-| **CHECK BY HAND** | It depends on something that Stillworks can't see. It says what | 2 |
+| **CHECK BY HAND** | It depends on something that Stillpays can't see. It says what | 2 |
 | **COULD NOT TEST** | The test didn't finish, or it isn't clear which SDK version you use | 2 |
 
-Exit code 3 means that testnet runs a newer protocol than this version of Stillworks knows.
+Exit code 3 means that testnet runs a newer protocol than this version of Stillpays knows.
 
 It also names the SDK functions that your code calls and that no check covers.
 
@@ -165,7 +165,7 @@ flowchart LR
 
 - **The same test on two versions.** Your SDK version and the current one read the same transactions. A check fails only if yours fails and the current one passes. If testnet is down, the answer comes from [recorded results](metrics/results.json) and says so.
 - **Real transactions.** Each run deploys its own copy of a small [canary contract](contracts/canary/src/lib.rs) and makes one transaction of each kind that 2026 added. So the result doesn't depend on what strangers did on testnet that minute.
-- **Your code, by type.** Stillworks type-checks your source against the SDK version it tested, so a `getTransaction` from another library is not a match. If it can't see the type, it goes by names that hardly any other library uses and marks the line "check by hand".
+- **Your code, by type.** Stillpays type-checks your source against the SDK version it tested, so a `getTransaction` from another library is not a match. If it can't see the type, it goes by names that hardly any other library uses and marks the line "check by hand".
 - **A small upgrade.** `--fix` goes to 16.4.1, the oldest supported line, because that needs the fewest changes. It reads everything on the network today, but it can't create or show a `W...` address. If one can reach your app, take 17.5.0. An app that is already on 17 goes there anyway. It also rewrites imports and names that moved, checks the types of the result, and lists what is left for you.
 - **Safe to run on code you don't know.** It reads the code and never runs it. The SDK comes only from the npm registry, without its install scripts, and can't see your environment variables. `--fix` changes only files that are committed in Git, so you can always undo it.
 
@@ -199,17 +199,17 @@ The dates are from [Stellar's version list](https://developers.stellar.org/docs/
 | `getLedgers` | 14.3.0 to 16.3.1, 17.0.0 to 17.2.1 | 10 of 10 ledgers |
 | `getEvents`, transfers of the 10 busiest tokens | 13.3.0 and older | 80 of 99 lists |
 
-The first four fail every time on these versions, so Stillworks reports them as BROKEN. `getEvents` is AT RISK, because a list fails only if one of its transfers involves a liquidity pool or a claimable balance. For USDC that was every list, for XLM 9 of 10. The share changes with the tokens that are busy: four runs gave 81% to 94%.
+The first four fail every time on these versions, so Stillpays reports them as BROKEN. `getEvents` is AT RISK, because a list fails only if one of its transfers involves a liquidity pool or a claimable balance. For USDC that was every list, for XLM 9 of 10. The share changes with the tokens that are busy: four runs gave 81% to 94%.
 
 From 14.0.0 on, every version read all 50 transactions and all 99 lists. So the three new kinds of 2026 are still rare on mainnet, and an app on SDK 14 that only sends payments has some time left.
 
-**Two breaks give no error at all.** The network stopped sending `pagingToken` and, since Protocol 30, `inSuccessfulContractCall` on events, though many SDK versions still promise them. The second one is missing on every version, also the current one. Code that keeps only events where it is true now drops every event. Stillworks looks for code that reads these fields.
+**Two breaks give no error at all.** The network stopped sending `pagingToken` and, since Protocol 30, `inSuccessfulContractCall` on events, though many SDK versions still promise them. The second one is missing on every version, also the current one. Code that keeps only events where it is true now drops every event. Stillpays looks for code that reads these fields.
 
 **What still works.** All versions from 11.3.0 on could load accounts, send payments and list an account's history through Horizon, the older API. An app that uses nothing else gets WORKS.
 
 ## How common it is
 
-GitHub's code search gave me 469 public repos that use the SDK. 97 of them were started before September 2026 and changed after 23 November. **57 of those 97 ask for SDK 15 or older**, and I ran Stillworks on these 57:
+GitHub's code search gave me 469 public repos that use the SDK. 97 of them were started before September 2026 and changed after 23 November. **57 of those 97 ask for SDK 15 or older**, and I ran Stillpays on these 57:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="media/charts/survey-dark.svg">
@@ -223,9 +223,9 @@ I read the code behind all 11 broken ones. 10 are real, and one is a false alarm
 | What | Result |
 |---|---:|
 | Unit tests, on Node 22 and 24 | **93 of 93** pass |
-| Planted faults: one line of Stillworks broken at a time ([list](metrics/faults.mjs)) | **24 of 24** noticed by the tests |
+| Planted faults: one line of Stillpays broken at a time ([list](metrics/faults.mjs)) | **24 of 24** noticed by the tests |
 | Hand check of the BROKEN answers in the survey | **10 of 11** right |
-| Fix tried on copies of three real projects: new type errors that Stillworks had listed | **9 of 9** |
+| Fix tried on copies of three real projects: new type errors that Stillpays had listed | **9 of 9** |
 | SDK versions tested live, with 99.4% of the downloads ([data](metrics/results.json)) | **49** |
 | Instant answers against live ones, on the 57 surveyed projects | the same for **248 of 249** packages, and it refuses the other one |
 | The web page against the command, on 30 of the surveyed projects | the same answer for **134 of 134** packages |

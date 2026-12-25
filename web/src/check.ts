@@ -8,7 +8,7 @@ import { BY_COMMAND } from './words';
 import type { Card, Reply, Request } from './scan';
 
 const EXPLORER = 'https://stellar.expert/explorer/testnet';
-const SAMPLE = 'https://github.com/BOBER3r/stillworks/blob/main/examples/coffee-shop';
+const SAMPLE = 'https://github.com/BOBER3r/stillpays/blob/main/examples/coffee-shop';
 /** Most serious first. */
 const STATES = { broken: 'Broken', risk: 'At risk', unclear: 'Check by hand', untested: 'Could not test', works: 'Works' };
 /** Lines of code around each finding, and how many pieces of code or lines of a list to show. */
@@ -45,7 +45,7 @@ function copier(label: string, text: string, hint: string, shown = false): HTMLE
   });
   return el('div', 'copier', button, said, copy);
 }
-const command = () => copier('Copy the command', `git clone https://github.com/BOBER3r/stillworks && cd stillworks && npm ci && npm run check -- ${home.replace('/blob/HEAD', '')}`,
+const command = () => copier('Copy the command', `git clone https://github.com/BOBER3r/stillpays && cd stillpays && npm ci && npm run check -- ${home.replace('/blob/HEAD', '')}`,
   'Run this in a terminal on your computer. It needs Git and Node 22.12 or newer, and makes a real test payment.', true);
 
 let scanner: Worker | undefined;
@@ -134,7 +134,7 @@ function draw(card: Card): HTMLElement {
       const pieces = [...Map.groupBy(group, ({ file }) => file)].flatMap(([file, found]) => code(file, sources[file]!, found));
       return [el('p', 'effect', effect), ...pieces.slice(0, SHOWN), more(pieces.length, 'places')];
     }),
-    unreadable.length > 0 && state !== 'works' && el('p', '', `May use the SDK too, but Stillworks cannot read this kind of file: ${unreadable.join(', ')}`),
+    unreadable.length > 0 && state !== 'works' && el('p', '', `May use the SDK too, but Stillpays cannot read this kind of file: ${unreadable.join(', ')}`),
     alsoUsed.length > 0 && el('p', 'quiet', `Also used, and not covered by any check: ${alsoUsed.join(', ')}`),
     fix(card),
     task && copier('Copy for your AI agent', task, 'The lines, the reason and the change to make, as a task that you can paste into its chat.'));

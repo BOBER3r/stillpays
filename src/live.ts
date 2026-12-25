@@ -16,10 +16,10 @@ import { compare, recall, type Recorded } from './results.js';
 
 const run = promisify(execFile);
 const PROBE = fileURLToPath(new URL('./probe-process.js', import.meta.url));
-const WASM = new URL('../../wasm/stillworks_canary.wasm', import.meta.url);
+const WASM = new URL('../../wasm/stillpays_canary.wasm', import.meta.url);
 const RECORDED = new URL('../../metrics/results.json', import.meta.url);
 /** Not the shared temp folder: on Linux, another user of the computer could put code there. */
-const CACHE = join(homedir(), '.cache', 'stillworks');
+const CACHE = join(homedir(), '.cache', 'stillpays');
 
 export interface Sdk { name: string; version: string; dir: string;
   /** The stellar-base version from the lockfile. SDK 15 and older read the network's data with it. */
