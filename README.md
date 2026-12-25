@@ -1,20 +1,20 @@
 # Stillworks
 
-Finds out if a Stellar app still works after the network upgrades. It makes a real testnet payment with the app's exact SDK version, names the lines of code that fail, and can fix the version.
+Finds out if a Stellar app still works after the network upgrades. It makes a real testnet payment with the app's exact SDK version, shows the lines of code that fail, and can fix the version. As a command, a web page and a GitHub Action.
 
 [![CI](https://github.com/BOBER3r/stillworks/actions/workflows/ci.yml/badge.svg)](https://github.com/BOBER3r/stillworks/actions/workflows/ci.yml)
-[![SDK versions tested live: 33](https://img.shields.io/badge/SDK_versions_tested_live-33-0b7a4b.svg)](#what-breaks)
-[![Planted faults: 16 of 16 noticed](https://img.shields.io/badge/planted_faults-16_of_16_noticed-0b7a4b.svg)](#how-it-was-tested)
+[![SDK versions tested live: 49](https://img.shields.io/badge/SDK_versions_tested_live-49-0b7a4b.svg)](#what-breaks)
+[![Planted faults: 23 of 23 noticed](https://img.shields.io/badge/planted_faults-23_of_23_noticed-0b7a4b.svg)](#how-it-was-tested)
 [![Network: testnet only](https://img.shields.io/badge/network-testnet_only-f07b3f.svg)](#limits)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ![A customer pays 25 XLM in a shop that uses SDK 13.3.0. The terminal says the payment failed, but the receipt from the network shows that 25 XLM arrived. The customer tries again and has now paid 50 XLM. With SDK 16.4.1 the same shop says "Paid".](media/demo.webp)
 
-These are real payments on Stellar's test network. Only the waiting is sped up. You can [run this page yourself](#see-it-in-a-browser).
+These are real payments on Stellar's test network. Only the waiting is sped up. The same page also [checks any public repo](#in-a-browser).
 
-| 1 in 5 | 0 of 50 | 10 of 57 | 30 seconds |
+| 10 of 57 | 0 of 50 | 49 | 1 or 30 seconds |
 |:---:|:---:|:---:|:---:|
-| SDK downloads in the week to 23 December were of a version that can't read the result of its own payment | recent mainnet transactions could be read by 13.3.0, the most downloaded version | active public projects on SDK 15 or older have a line that always fails | for one check, with no wallet, keys or account |
+| active public projects on SDK 15 or older have a line that always fails | recent mainnet transactions could be read by SDK 13 or older | SDK releases tested with real payments, every one since 11.0.0 that still loads | for an answer from recorded results, or from a new payment. No wallet, keys or account |
 
 It is for anyone who maintains a JavaScript or TypeScript app on Stellar.
 
@@ -41,14 +41,14 @@ sequenceDiagram
     Note over S: The shop gets another 25 XLM
 ```
 
-Many apps still install such a version. 13.3.0 was the most downloaded version of all in the week to 23 December 2026, with 112,236 downloads:
+This is what npm delivered in the week to 24 December 2026:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="media/charts/downloads-dark.svg">
-  <img alt="Share of SDK downloads by major version, 17 to 23 December 2026. SDK 11 has 0.3%, SDK 12 has 3.7% and SDK 13 has 17.1%, and none of them can read the result of its own payment. SDK 14 has 27.1% and cannot read the new kinds of transactions. SDK 15 has 4.1% and mostly cannot read the latest ledger. SDK 16 has 21.5% and SDK 17 has 25.2%, and about half of 16 and almost three quarters of 17 passed the checks." src="media/charts/downloads-light.svg" width="860">
+  <img alt="SDK downloads by major version, 18 to 24 December 2026, without one wallet library. SDK 11 has 0.5%, SDK 12 has 5.8% and SDK 13 has 3.7%, and none of them can read the result of its own payment. SDK 14 has 18.7% and cannot read the new kinds of transactions. SDK 15 has 5.8% and mostly cannot read the latest ledger. SDK 16 has 27.6% and SDK 17 has 37.2%, and about half of 16 and three quarters of 17 read everything." src="media/charts/downloads-light.svg" width="860">
 </picture>
 
-These are npm's own numbers, 675,711 downloads in all. I tested every version with at least 0.1% of them, which covers 99.1%. **Only 29.3% of the downloads were of a version that passed.** Downloads aren't apps, because a build server fetches the same version again and again, so I also [looked at real projects](#how-common-it-is).
+These are npm's own numbers: 456,219 downloads. I left out 154,894 more that come from one wallet library, `@trezor/blockchain-link`, because it uses only Horizon, the older API, which still works with the versions it installs. **Of the rest, 1 in 10 were of a version that can't read the result of its own payment, and 41.1% of one that reads everything.** Downloads aren't apps, because a build server fetches the same version again and again, so I also [looked at real projects](#how-common-it-is).
 
 <table>
 <tr>
@@ -77,15 +77,19 @@ The demo buys a coffee with the [sample app](examples/coffee-shop/src/pay.ts), s
 | `npm run demo` | Runs the sample app and checks it | about a minute |
 | `npm run check -- ../my-app` | Checks an app on your computer | about 30 seconds |
 | `npm run check -- https://github.com/someone/their-app` | Checks a public repo | the same, plus the download |
+| `npm run check -- ../my-app --quick` | Answers from recorded results, without a payment | about 2 seconds |
 | `npm run check -- ../my-app --fix` | Checks it and applies the upgrade | about 30 seconds |
 | `npm run check -- ../my-app --json` | Prints the answer for scripts | about 30 seconds |
 
-### Every week on GitHub
+### On GitHub
 
-An app can break without a change in its code, so check it on a schedule:
+An app can break without a change in its code, so check it on a schedule. In a pull request, the action marks each line that fails:
 
 ```yaml
-on: { schedule: [{ cron: '0 6 * * 1' }], workflow_dispatch: }
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule: [{ cron: '0 6 * * 1' }]
 jobs:
   stillworks:
     runs-on: ubuntu-latest
@@ -94,15 +98,15 @@ jobs:
       - uses: BOBER3r/stillworks@main
 ```
 
-The job fails on BROKEN and AT RISK. Without a certain answer it only shows a warning, so a testnet outage doesn't turn it red.
+The job fails on BROKEN and AT RISK. Without a certain answer it only shows a warning. It also fails when testnet runs a newer protocol than this version of Stillworks knows, so the next upgrade can't pass unnoticed.
 
-### See it in a browser
+### In a browser
 
 ```bash
-npm ci --prefix web && npm start --prefix web    # then open http://localhost:4173
+npm run build && npm ci --prefix web && npm start --prefix web    # then open http://localhost:4173
 ```
 
-This is the page in the film. It runs the sample app's own payment code, once with SDK 13.3.0 and once with 16.4.1. The receipt comes straight from the network, not from the app.
+This is the page in the film. Below the coffee shop, paste the address of a public GitHub repo. The page runs the same code as the command, so it shows the lines that fail in seconds. "Prove it" then runs the whole live test in your browser: it pays with the app's SDK version, and shows what the app would see next to what the network says.
 
 ## What it tells you
 
@@ -115,7 +119,8 @@ BROKEN  coffee-shop uses functions that fail on SDK 13.3.0
     src/pay.ts:22  let result = await server.getTransaction(hash);
     src/pay.ts:25  result = await server.getTransaction(hash);
 
-  Fix: upgrade to 16.4.1. It passed every check (supported until 2027-03-31, needs Node 22)
+  Fix: upgrade to 16.4.1. It can read everything on the network today (supported until 2027-03-31, needs Node 22)
+  It cannot create or show the new W... addresses. Take 17.5.0 instead if people can enter such an address in your app, or if it shows other people's transactions.
   Stillworks can change 1 line:
     package.json:9  "@stellar/stellar-sdk": "13.3.0" -> "@stellar/stellar-sdk": "^16.4.1"
   Left for you: nothing that the type check can see.
@@ -134,7 +139,9 @@ Below that it lists every check, with a link to the payment it made. With `--fix
 | **BROKEN** | A line uses something that fails every time | 1 |
 | **AT RISK** | A line fails as soon as the data holds something new, such as a [new kind of transaction](#what-breaks) | 1 |
 | **CHECK BY HAND** | It depends on something that Stillworks can't see. It says what | 2 |
-| **COULD NOT TEST** | The network didn't respond, or it isn't clear which SDK version you use | 2 |
+| **COULD NOT TEST** | The test didn't finish, or it isn't clear which SDK version you use | 2 |
+
+Exit code 3 means that testnet runs a newer protocol than this version of Stillworks knows.
 
 It also names the SDK functions that your code calls and that no check covers.
 
@@ -156,19 +163,19 @@ flowchart LR
     M -->|can't tell| H["CHECK BY HAND"]
 ```
 
-- **The same test on two versions.** Your SDK version and the current one read the same transactions. A check fails only if yours fails and the current one passes. If the network is down, the answer is COULD NOT TEST.
+- **The same test on two versions.** Your SDK version and the current one read the same transactions. A check fails only if yours fails and the current one passes. If testnet is down, the answer comes from [recorded results](metrics/results.json) and says so.
 - **Real transactions.** Each run deploys its own copy of a small [canary contract](contracts/canary/src/lib.rs) and makes one transaction of each kind that 2026 added. So the result doesn't depend on what strangers did on testnet that minute.
 - **Your code, by type.** Stillworks type-checks your source against the SDK version it tested, so a `getTransaction` from another library is not a match. If it can't see the type, it goes by names that hardly any other library uses and marks the line "check by hand".
-- **A small upgrade.** `--fix` goes to 16.4.1, the oldest supported line, because that needs the fewest changes. An app that is already on 17 goes to the current version. It also rewrites imports and names that moved, checks the types of the result, and lists what is left for you.
+- **A small upgrade.** `--fix` goes to 16.4.1, the oldest supported line, because that needs the fewest changes. It reads everything on the network today, but it can't create or show a `W...` address. If one can reach your app, take 17.5.0. An app that is already on 17 goes there anyway. It also rewrites imports and names that moved, checks the types of the result, and lists what is left for you.
 - **Safe to run on code you don't know.** It reads the code and never runs it. The SDK comes only from the npm registry, without its install scripts, and can't see your environment variables. `--fix` changes only files that are committed in Git, so you can always undo it.
 
 ## What breaks
 
-What each SDK version could read on testnet on 24 December 2026:
+What each SDK version could do on testnet on 25 December 2026:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="media/charts/versions-dark.svg">
-  <img alt="Which SDK versions can read what. 11.3.0 to 13.3.0 fail on their own payment, token events and all three new kinds of transactions. 14.0.0 to 15.0.1 fail on the three new kinds and on lists of everyone's transactions. 15.1.0 also fails on the latest ledger. 16.0.1 to 16.2.0 fail on the latest ledger, shared code, payments to W addresses and lists. 16.3.0, 16.3.1 and 17.0.0 to 17.2.1 fail on the latest ledger, payments to W addresses and lists. 16.4.0, 16.4.1 and 17.3.0 to 17.5.0 read everything." src="media/charts/versions-light.svg" width="860">
+  <img alt="What works on which SDK version. 11.0.0 to 11.2.2 cannot send a contract payment at all. 11.3.0 to 13.3.0 fail on their own payment, token events and all three new kinds of transactions. 14.0.0 to 15.0.1 fail on the three new kinds and on lists of everyone's transactions. 15.1.0 also fails on the latest ledger. 16.0.0 to 16.2.0 fail on the latest ledger, shared code, payments to W addresses and lists. 16.3.0, 16.3.1 and 17.0.0 to 17.2.1 fail on the latest ledger, payments to W addresses and lists. 16.4.0 and 16.4.1 read everything, but cannot show a W address. 17.3.0 to 17.5.0 pass everything." src="media/charts/versions-light.svg" width="860">
 </picture>
 
 Most of it comes from four upgrades:
@@ -176,13 +183,13 @@ Most of it comes from four upgrades:
 | Upgrade | Mainnet date | What is new | Read by SDK |
 |---|---|---|---|
 | Protocol 23 | 3 September 2025 | The format of payment results | 14.0.0 and newer |
-| Protocol 27 | 8 July 2026 | Approval by a delegate ([CAP-71](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0071.md)) | 16.0.1 and newer |
+| Protocol 27 | 8 July 2026 | Approval by a delegate ([CAP-71](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0071.md)) | 16.0.0 and newer |
 | Protocol 28 | 16 September 2026 | Contracts that share code ([CAP-85](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0085.md)) | 16.3.0 and newer |
-| Protocol 30 | 23 November 2026 | Payments to `W...` addresses ([CAP-84](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0084.md)) | 16.4.0 and 16.4.1, 17.3.0 and newer |
+| Protocol 30 | 23 November 2026 | Payments to `W...` addresses ([CAP-84](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0084.md)) | 16.4.0 and 16.4.1, 17.3.0 and newer. Only 17.3.0 and newer can also create and show such an address |
 
 The dates are from [Stellar's version list](https://developers.stellar.org/docs/networks/software-versions). The last column is what I measured.
 
-**On mainnet, too.** I let the same 33 versions read recent mainnet data, without sending anything:
+**On mainnet, too.** I let the same 49 versions read recent mainnet data, without sending anything:
 
 | Call on mainnet | Versions that failed | How often |
 |---|---|---|
@@ -190,15 +197,15 @@ The dates are from [Stellar's version list](https://developers.stellar.org/docs/
 | `getTransactions` | 12.3.0 to 13.3.0 | 10 of 10 pages |
 | `getLatestLedger` | 15.1.0 to 16.3.1, 17.0.0 to 17.2.1 | every time |
 | `getLedgers` | 14.3.0 to 16.3.1, 17.0.0 to 17.2.1 | 10 of 10 ledgers |
-| `getEvents`, transfers of the 10 busiest tokens | 13.3.0 and older | 93 of 99 lists |
+| `getEvents`, transfers of the 10 busiest tokens | 13.3.0 and older | 80 of 99 lists |
 
-The first four fail every time on these versions, so Stillworks reports them as BROKEN. `getEvents` is AT RISK, because a list fails only if one of its transfers involves a liquidity pool or a claimable balance. For XLM and USDC that was every list. The share changes with the tokens that are busy: three runs gave 86% to 94%.
+The first four fail every time on these versions, so Stillworks reports them as BROKEN. `getEvents` is AT RISK, because a list fails only if one of its transfers involves a liquidity pool or a claimable balance. For USDC that was every list, for XLM 9 of 10. The share changes with the tokens that are busy: four runs gave 81% to 94%.
 
 From 14.0.0 on, every version read all 50 transactions and all 99 lists. So the three new kinds of 2026 are still rare on mainnet, and an app on SDK 14 that only sends payments has some time left.
 
 **Two breaks give no error at all.** The network stopped sending `pagingToken` and, since Protocol 30, `inSuccessfulContractCall` on events, though many SDK versions still promise them. The second one is missing on every version, also the current one. Code that keeps only events where it is true now drops every event. Stillworks looks for code that reads these fields.
 
-**What still works.** All 33 versions could load accounts, send payments and list an account's history through Horizon, the older API. An app that uses nothing else gets WORKS.
+**What still works.** All versions from 11.3.0 on could load accounts, send payments and list an account's history through Horizon, the older API. An app that uses nothing else gets WORKS.
 
 ## How common it is
 
@@ -215,13 +222,15 @@ I read the code behind all 11 broken ones. 10 are real, and one is a false alarm
 
 | What | Result |
 |---|---:|
-| Unit tests, on Node 22 and 24 | **81 of 81** pass |
-| Planted faults: one line of Stillworks broken at a time ([list](metrics/faults.mjs)) | **16 of 16** noticed by the tests |
+| Unit tests, on Node 22 and 24 | **91 of 91** pass |
+| Planted faults: one line of Stillworks broken at a time ([list](metrics/faults.mjs)) | **23 of 23** noticed by the tests |
 | Hand check of the BROKEN answers in the survey | **10 of 11** right |
 | Fix tried on copies of three real projects: new type errors that Stillworks had listed | **9 of 9** |
-| SDK versions tested live, with 99.1% of the downloads ([data](metrics/results.json)) | **33** |
+| SDK versions tested live, with 99.4% of the downloads ([data](metrics/results.json)) | **49** |
+| Instant answers against live ones, on the 57 surveyed projects | the same for **248 of 249** packages, and it refuses the other one |
+| The web page against the command, on 30 of the surveyed projects | the same answer for **134 of 134** packages |
 
-The charts and the numbers about SDK versions come from three scripts. `node metrics/measure.mjs` measures the versions again in about 4 minutes, `node metrics/events.mjs` the lists of token transfers in about 2, and `node metrics/charts.mjs` draws the charts.
+The charts and the numbers about SDK versions come from three scripts. `node metrics/measure.mjs` measures the versions again in about 5 minutes, `node metrics/events.mjs` the lists of token transfers in about 2, and `node metrics/charts.mjs` draws the charts.
 
 These transactions show each new kind on testnet:
 
@@ -241,7 +250,7 @@ Testnet is wiped from time to time, so these links can stop working. Every run m
 - **It can miss calls.** Generated bindings that are not in the folder, and calls such as `tx.send()` on an object without a type, are missed without a word. A package that uses the SDK only through another package in the same repo is named, but not checked.
 - **It doesn't read Vue, Svelte and Astro files.** Those that may be affected are listed for a check by hand.
 - **The type check finds renamed and removed functions, not changed behaviour.** Run your own tests after `--fix`.
-- **JavaScript SDK and testnet only.** Each run asks the testnet faucet for about a dozen accounts. If the faucet is busy, the answer is COULD NOT TEST.
+- **JavaScript SDK and testnet only.** Each run asks the testnet faucet for about a dozen accounts. If the faucet is busy, you get the recorded answer.
 - **Used on macOS and Linux.** Not tried on Windows.
 
 ## Layout

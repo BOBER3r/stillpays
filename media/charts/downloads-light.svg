@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 356" width="860" height="356" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
-<text x="0" y="18" fill="#191919" font-size="17" font-weight="600" text-anchor="start">Share of SDK downloads by major version, 17–23 December 2026</text>
+<text x="0" y="18" fill="#191919" font-size="17" font-weight="600" text-anchor="start">SDK downloads by major version, 18–24 December 2026, without one wallet library</text>
 <rect x="0.0" y="37" width="13.0" height="13" rx="3" fill="#b3261e"/>
 <text x="21" y="48" fill="#5f6368" font-size="14" font-weight="400" text-anchor="start">Cannot read the result of its own payment</text>
 <rect x="400.0" y="37" width="13.0" height="13" rx="3" fill="#f07b3f"/>
@@ -7,29 +7,29 @@
 <rect x="0.0" y="61" width="13.0" height="13" rx="3" fill="#ffd54a"/>
 <text x="21" y="72" fill="#5f6368" font-size="14" font-weight="400" text-anchor="start">Reads both, but not the new kinds of transactions</text>
 <rect x="400.0" y="61" width="13.0" height="13" rx="3" fill="#0b7a4b"/>
-<text x="421" y="72" fill="#5f6368" font-size="14" font-weight="400" text-anchor="start">Passed the checks</text>
+<text x="421" y="72" fill="#5f6368" font-size="14" font-weight="400" text-anchor="start">Reads everything on the network today</text>
 <text x="0" y="116" fill="#191919" font-size="14" font-weight="600" text-anchor="start">SDK 11</text>
-<rect x="74.0" y="100" width="8.4" height="22" rx="3" fill="#b3261e"/>
-<text x="90.38376169693848" y="116" fill="#191919" font-size="14" font-weight="400" text-anchor="start">0.3%</text>
+<rect x="74.0" y="100" width="9.6" height="22" rx="3" fill="#b3261e"/>
+<text x="91.60722810755361" y="116" fill="#191919" font-size="14" font-weight="400" text-anchor="start">0.5%</text>
 <text x="0" y="150" fill="#191919" font-size="14" font-weight="600" text-anchor="start">SDK 12</text>
-<rect x="74.0" y="134" width="91.4" height="22" rx="3" fill="#b3261e"/>
-<text x="173.38522238057394" y="150" fill="#191919" font-size="14" font-weight="400" text-anchor="start">3.7%</text>
+<rect x="74.0" y="134" width="103.5" height="22" rx="3" fill="#b3261e"/>
+<text x="185.50160778047385" y="150" fill="#191919" font-size="14" font-weight="400" text-anchor="start">5.8%</text>
 <text x="0" y="184" fill="#191919" font-size="14" font-weight="600" text-anchor="start">SDK 13</text>
-<rect x="74.0" y="168" width="428.4" height="22" rx="3" fill="#b3261e"/>
-<text x="510.4006032164639" y="184" fill="#191919" font-size="14" font-weight="400" text-anchor="start">17.1%</text>
+<rect x="74.0" y="168" width="66.3" height="22" rx="3" fill="#b3261e"/>
+<text x="148.27211931112032" y="184" fill="#191919" font-size="14" font-weight="400" text-anchor="start">3.7%</text>
 <text x="0" y="218" fill="#191919" font-size="14" font-weight="600" text-anchor="start">SDK 14</text>
-<rect x="74.0" y="202" width="677.2" height="22" rx="3" fill="#ffd54a"/>
-<text x="759.1755972597753" y="218" fill="#191919" font-size="14" font-weight="400" text-anchor="start">27.1%</text>
+<rect x="74.0" y="202" width="336.1" height="22" rx="3" fill="#ffd54a"/>
+<text x="418.0951648221578" y="218" fill="#191919" font-size="14" font-weight="400" text-anchor="start">18.7%</text>
 <text x="0" y="252" fill="#191919" font-size="14" font-weight="600" text-anchor="start">SDK 15</text>
-<rect x="74.0" y="236" width="93.6" height="22" rx="3" fill="#f07b3f"/>
-<rect x="169.6" y="236" width="9.7" height="22" rx="3" fill="#ffd54a"/>
-<text x="187.35779645440135" y="252" fill="#191919" font-size="14" font-weight="400" text-anchor="start">4.1%</text>
+<rect x="74.0" y="236" width="94.4" height="22" rx="3" fill="#f07b3f"/>
+<rect x="170.4" y="236" width="10.6" height="22" rx="3" fill="#ffd54a"/>
+<text x="188.97721489021717" y="252" fill="#191919" font-size="14" font-weight="400" text-anchor="start">5.8%</text>
 <text x="0" y="286" fill="#191919" font-size="14" font-weight="600" text-anchor="start">SDK 16</text>
-<rect x="74.0" y="270" width="262.9" height="22" rx="3" fill="#f07b3f"/>
-<rect x="338.9" y="270" width="275.8" height="22" rx="3" fill="#0b7a4b"/>
-<text x="622.6511393184364" y="286" fill="#191919" font-size="14" font-weight="400" text-anchor="start">21.5%</text>
+<rect x="74.0" y="270" width="258.0" height="22" rx="3" fill="#f07b3f"/>
+<rect x="334.0" y="270" width="238.0" height="22" rx="3" fill="#0b7a4b"/>
+<text x="580.0328263399815" y="286" fill="#191919" font-size="14" font-weight="400" text-anchor="start">27.6%</text>
 <text x="0" y="320" fill="#191919" font-size="14" font-weight="600" text-anchor="start">SDK 17</text>
-<rect x="74.0" y="304" width="173.0" height="22" rx="3" fill="#f07b3f"/>
-<rect x="249.0" y="304" width="456.7" height="22" rx="3" fill="#0b7a4b"/>
-<text x="713.6700808481733" y="320" fill="#191919" font-size="14" font-weight="400" text-anchor="start">25.2%</text>
+<rect x="74.0" y="304" width="167.7" height="22" rx="3" fill="#f07b3f"/>
+<rect x="243.7" y="304" width="502.2" height="22" rx="3" fill="#0b7a4b"/>
+<text x="753.9019549821467" y="320" fill="#191919" font-size="14" font-weight="400" text-anchor="start">37.2%</text>
 </svg>
