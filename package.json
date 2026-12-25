@@ -9,6 +9,7 @@
   },
   "files": [
     "dist/src",
+    "metrics/results.json",
     "wasm"
   ],
   "engines": {

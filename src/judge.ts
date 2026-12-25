@@ -24,16 +24,24 @@ export interface Report {
   /** SDK functions that the app calls and that no check tries. */
   alsoUsed: string[];
   upgrade?: Upgrade;
+  /** The version to take instead if the app has to handle the new W... addresses. */
+  better?: string;
 }
 
 /** These checks fail only when the data holds something new. */
 const DEPENDS_ON_DATA = new Set(['client', 'events', 'transactions', 'read-muxed', 'read-delegated', 'read-shared']);
 /** This one fails only on a new kind of transaction that someone else made. Most apps open only their own. */
-const DEPENDS_ON_ORIGIN = 'open-transaction';
+export const DEPENDS_ON_ORIGIN = 'open-transaction';
 const FIELD_WITHOUT_FIX = 'EventResponse.inSuccessfulContractCall';
 
 /** A version that cannot read even its own ordinary payment cannot read any other transaction, so every list of them fails too. */
 export const everyListFails = (checks: LiveCheck[]) => checks.some((check) => check.id === 'own-result' && check.verdict === 'broken');
+
+/** False if the check fails only on some data. */
+export const alwaysFails = (checks: LiveCheck[], { id }: LiveCheck) => !DEPENDS_ON_DATA.has(id) || (id === 'transactions' && everyListFails(checks));
+
+/** The new W... addresses. No line in the app tells if one can reach it, so this never changes the answer. */
+export const failsOnAddresses = (checks: LiveCheck[]) => checks.some((check) => check.id === 'address' && check.verdict === 'broken');
 
 /** The most serious check that did not pass for a function. Checks are listed from most to least serious. */
 export const worst = (checks: LiveCheck[], api: string) =>
@@ -44,11 +52,11 @@ export function stateOf(checks: LiveCheck[], findings: Finding[], unreadable: st
   const hit = (sure: boolean) => findings.filter((finding) => finding.sure === sure).map((finding) => worst(checks, finding.api)!);
   const failed = hit(true).filter((check) => check.verdict === 'broken');
   const [byOrigin, certain] = [failed.filter((check) => check.id === DEPENDS_ON_ORIGIN), failed.filter((check) => check.id !== DEPENDS_ON_ORIGIN)];
-  if (certain.some((check) => !DEPENDS_ON_DATA.has(check.id) || (check.id === 'transactions' && everyListFails(checks)))) return 'broken';
+  if (certain.some((check) => alwaysFails(checks, check))) return 'broken';
   if (certain.length) return 'risk';
   // Without the payment nothing after it was tried.
   if (hit(true).length > failed.length || checks.some((check) => check.id === 'payment' && check.verdict !== 'works')) return 'untested';
-  if (byOrigin.length || hit(false).length || (unreadable.length && checks.some((check) => check.verdict !== 'works'))) return 'unclear';
+  if (byOrigin.length || hit(false).length || (unreadable.length && checks.some((check) => check.api.length && check.verdict !== 'works'))) return 'unclear';
   return 'works';
 }
 
@@ -71,7 +79,7 @@ export function judge(root: string, target: Target, live: LiveResult | Error, sm
   const upgrade = planUpgrade(app, target, next);
   const removed = findings.filter((finding) => finding.api === FIELD_WITHOUT_FIX)
     .map(({ file, line }) => ({ file, line, message: 'The network no longer sends inSuccessfulContractCall.' }));
-  return { ...report, upgrade: { ...upgrade, left: [...removed, ...upgrade.left] } };
+  return { ...report, upgrade: { ...upgrade, left: [...removed, ...upgrade.left] }, better: next !== live.current && failsOnAddresses((smallest as LiveResult).checks) ? live.current.version : undefined };
 }
 
 /** The oldest supported SDK if it passed everything. No answer about it means no plan, never a bigger jump. */
@@ -79,7 +87,7 @@ function nextSdk(live: LiveResult, smallest: LiveResult | Error) {
   const major = (version: string) => parseInt(version);
   if (major(live.sdk.version) > major(live.current.version)) return undefined;
   if (smallest instanceof Error) return undefined;
-  const checks = smallest.checks.filter((check) => !check.field);
+  const checks = smallest.checks.filter((check) => !check.field && check.api.length);
   if (major(live.sdk.version) > major(smallest.sdk.version) || checks.some((check) => check.verdict === 'broken')) return live.current;
   return checks.every((check) => check.verdict === 'works') ? smallest.sdk : undefined;
 }

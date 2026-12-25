@@ -6,7 +6,7 @@ inputs:
     default: .
 outputs:
   exit-code:
-    description: 0 works, 1 broken or at risk, 2 no certain answer
+    description: 0 works, 1 broken or at risk, 2 no certain answer, 3 the network is newer than this version of Stillworks
     value: ${{ steps.check.outputs.exit-code }}
 runs:
   using: composite
@@ -27,5 +27,8 @@ runs:
         if [ "$code" = 2 ]; then
           echo "::warning title=Stillworks::No certain answer. The log says what to check, or that testnet did not respond."
           exit 0
+        fi
+        if [ "$code" = 3 ]; then
+          echo "::error title=Stillworks::Testnet runs a newer protocol than this version of Stillworks knows. Use a newer version of the action."
         fi
         exit "$code"

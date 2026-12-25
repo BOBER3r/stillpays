@@ -10,7 +10,8 @@ export class NetworkProblem extends Error {
   override name = 'NetworkProblem';
 }
 
-const NETWORK_ERROR = /NetworkProblem|service unavailable|bad gateway|unexpected token '?<|fetch failed|ECONN|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|socket hang up|network error|timed? ?out|status code (429|5\d\d)|too many requests/i;
+/** The last two are answers of a testnet server that does not know the newest ledger yet. */
+const NETWORK_ERROR = /NetworkProblem|service unavailable|bad gateway|unexpected token '?<|fetch failed|ECONN|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|socket hang up|network error|timed? ?out|status code (429|5\d\d)|too many requests|not.?found|startLedger must be/i;
 
 export function isNetworkError(error: unknown): boolean {
   const e = error as { name?: string; message?: string; code?: string; cause?: { code?: string } };
@@ -44,6 +45,21 @@ export async function outcome(hash: string): Promise<{ status: 'SUCCESS' | 'FAIL
     await sleep(1000);
   }
   throw new NetworkProblem(`transaction ${hash} was not included within 60 seconds`);
+}
+
+/** The number of the network version that testnet runs. */
+export const testnetProtocol = async (): Promise<number> => (await rawRpc('getLatestLedger')).protocolVersion;
+
+/** One testnet server can be behind the one that confirmed the last transaction. Only for requests that send nothing. */
+export async function whenCaughtUp<T>(ask: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await ask();
+    } catch (error) {
+      if (attempt === 3) throw error;
+      await sleep(2000);
+    }
+  }
 }
 
 /** Testnet answers TRY_AGAIN_LATER when it is busy. Nothing was sent then, so sending again is safe. */

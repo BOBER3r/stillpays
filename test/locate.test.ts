@@ -4,6 +4,7 @@ import { realpathSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import type { Sdk } from '../src/live.js';
+import { CHECKS } from '../src/checks.js';
 import { locate, openApp } from '../src/locate.js';
 import { project } from './project.js';
 
@@ -151,4 +152,9 @@ export const good = (r: rpc.Api.GetEventsResponse) => r.events.filter(({ inSucce
 export const named = (e: rpc.Api.EventResponse) => { const { inSuccessfulContractCall: ok } = e; return ok; };
 export const own = ({ inSuccessfulContractCall }: { inSuccessfulContractCall: boolean }) => inSuccessfulContractCall;`,
   }, ['EventResponse.inSuccessfulContractCall']), [{ file: 'a.ts', line: 2, sure: true }, { file: 'a.ts', line: 3, sure: true }]);
+});
+
+test('both spellings of a function that SDK 17 renamed count', () => {
+  const code = { 'a.ts': `import { TransactionBuilder } from '@stellar/stellar-sdk';\nTransactionBuilder.fromXdr('x', 'n');\nTransactionBuilder.fromXDR('x', 'n');` };
+  assert.deepEqual(find(code, CHECKS['open-transaction'].api).map(({ line, sure }) => [line, sure]), [[2, true], [3, true]]);
 });

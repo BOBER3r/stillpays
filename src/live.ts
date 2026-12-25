@@ -10,19 +10,27 @@ import { promisify } from 'node:util';
 import { Keypair } from '@stellar/stellar-sdk';
 import { runCanary, type CanaryRun } from './canary.js';
 import { fund, NetworkProblem } from './network.js';
-import type { Check, ProbeInput, ProbeLine } from './probe.js';
+import type { Check } from './probe.js';
+import type { ProcessInput, ProcessLine } from './probe-process.js';
+import { compare, recall, type Recorded } from './results.js';
 
 const run = promisify(execFile);
-const PROBE = fileURLToPath(new URL('./probe.js', import.meta.url));
+const PROBE = fileURLToPath(new URL('./probe-process.js', import.meta.url));
+const WASM = new URL('../../wasm/stillworks_canary.wasm', import.meta.url);
+const RECORDED = new URL('../../metrics/results.json', import.meta.url);
 /** Not the shared temp folder: on Linux, another user of the computer could put code there. */
 const CACHE = join(homedir(), '.cache', 'stillworks');
 
-export interface Sdk { name: string; version: string; dir: string }
+export interface Sdk { name: string; version: string; dir: string;
+  /** The stellar-base version from the lockfile. SDK 15 and older read the network's data with it. */
+  base?: string }
 export type Verdict = 'works' | 'broken' | 'untested';
 export interface LiveCheck { id: string; api: string[]; what: string; verdict: Verdict; error?: string;
   /** A field the network stopped sending. No SDK version brings it back, so the app's code has to change. */
   field?: boolean }
-export interface LiveResult { sdk: Sdk; current: Sdk; paid?: string; canary: CanaryRun; checks: LiveCheck[] }
+export interface LiveResult { sdk: Sdk; current: Sdk; paid?: string; canary?: CanaryRun; checks: LiveCheck[];
+  /** The day of the test, if the results were recorded earlier. */
+  recorded?: string }
 
 /** Also becomes a folder name, so it must not be a path. */
 const PACKAGE_NAME = /^(@[a-z\d][\w.-]*\/)?[a-z\d][\w.-]*$/i;
@@ -40,7 +48,7 @@ export async function installSdk(name: string, version: string, baseVersion?: st
     if (!FROM_REGISTRY.test(asked)) throw new Error(`this project uses "${asked}" for the SDK, which is not a version from the npm registry`);
   }
   const folder = (exact: string) => join(CACHE, `${name} ${source} ${exact} ${baseVersion ?? ''}`.trim().replace(/[^\w.-]+/g, '_'));
-  const installed = (dir: string): Sdk => ({ name, version: JSON.parse(readFileSync(join(dir, 'node_modules', name, 'package.json'), 'utf8')).version, dir });
+  const installed = (dir: string): Sdk => ({ name, version: JSON.parse(readFileSync(join(dir, 'node_modules', name, 'package.json'), 'utf8')).version, dir, ...(baseVersion && { base: baseVersion }) });
   if (/^\d+\.\d+\.\d+[\w.+-]*$/.test(version) && existsSync(folder(version))) return installed(folder(version));
 
   // Installed next to its final place and renamed when complete, so an interrupted install is never used.
@@ -80,8 +88,8 @@ interface Probed { paid?: string; checks: Check[] }
 async function probe(sdk: Sdk, canary: Promise<CanaryRun>, onPaid: (sdk: Sdk) => void): Promise<Probed> {
   const [payer, classicPayer, shop] = [Keypair.random(), Keypair.random(), Keypair.random()];
   await Promise.all([payer, classicPayer, shop].map((key) => fund(key.publicKey())));
-  const input: ProbeInput = {
-    sdkDir: sdk.dir, sdkName: sdk.name, payer: payer.secret(), classicPayer: classicPayer.secret(), shop: shop.publicKey(),
+  const input: ProcessInput = {
+    sdkDir: sdk.dir, sdkName: sdk.name, accounts: { payer: payer.secret(), classicPayer: classicPayer.secret(), shop: shop.publicKey() },
   };
   // The SDK does not get this computer's environment variables. They may hold tokens.
   const child = spawn(process.execPath, [PROBE], { env: { SystemRoot: process.env.SystemRoot }, stdio: ['pipe', 'pipe', 'pipe'], timeout: 120_000 });
@@ -91,7 +99,7 @@ async function probe(sdk: Sdk, canary: Promise<CanaryRun>, onPaid: (sdk: Sdk) =>
   child.stdin.write(`${JSON.stringify(input)}\n`);
   canary.then((made) => child.stdin.end(`${JSON.stringify(made)}\n`), () => child.kill());
 
-  const result: ProbeLine = {};
+  const result: ProcessLine = {};
   for await (const line of createInterface({ input: child.stdout })) {
     Object.assign(result, JSON.parse(line));
     if (result.paid && !result.checks) onPaid(sdk);
@@ -100,19 +108,10 @@ async function probe(sdk: Sdk, canary: Promise<CanaryRun>, onPaid: (sdk: Sdk) =>
   return { paid: result.paid, checks: result.checks ?? [{ id: 'payment', api: ['RpcServer.sendTransaction'], what: 'run the test', ok: false, error: reason, network: true }] };
 }
 
-export function compare(own: Check[], current: Check[]): LiveCheck[] {
-  return own.filter((check) => !check.absent).map(({ id, api, what, ok, error, network, field }) => {
-    if (ok) return { id, api, what, verdict: 'works' };
-    const reference = current.find((check) => check.id === id);
-    const verdict = (reference?.ok || field) && !network ? 'broken' : 'untested';
-    return { id, api, what, verdict, ...(error && { error }), ...(field && { field }) };
-  });
-}
-
 /** Tests several SDK versions against one canary run. Everything that can wait at the same time does. */
 export async function testLive(installs: Promise<Sdk>[], say: (text: string) => void = () => {}): Promise<(LiveResult | Error)[]> {
   const current = currentSdk();
-  const making = runCanary();
+  const making = runCanary(readFileSync(WASM));
   making.then(() => say('  made one transaction of each new kind'), () => {});
   const test = (sdk: Sdk) => probe(sdk, making, ({ version }) => say(`  SDK ${version} paid 25 test XLM`));
   const [canary, reference, ...results] = await Promise.all([
@@ -125,4 +124,11 @@ export async function testLive(installs: Promise<Sdk>[], say: (text: string) => 
   return results.map((result) => result instanceof Error
     ? result
     : { sdk: result.sdk, current, canary, paid: result.paid, checks: compare(result.checks, reference.checks) });
+}
+
+/** Takes the place of `testLive` for an instant answer. */
+export async function testRecorded(installs: Promise<Sdk>[]): Promise<(LiveResult | Error)[]> {
+  const recorded: Recorded = JSON.parse(readFileSync(RECORDED, 'utf8'));
+  const current = currentSdk();
+  return Promise.all(installs.map((install) => install.then((sdk) => recall(recorded, sdk, current)).catch((error: Error) => error)));
 }

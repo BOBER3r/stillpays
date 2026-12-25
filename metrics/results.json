@@ -1,14 +1,110 @@
 {
- "date": "2026-12-24",
+ "date": "2026-12-25",
  "npm": {
-  "start": "2026-12-17",
-  "end": "2026-12-23",
-  "total": 675711
+  "start": "2026-12-18",
+  "end": "2026-12-24",
+  "total": 611113,
+  "library": {
+   "14.5.0": 4,
+   "13.3.0": 78182,
+   "14.2.0": 76708
+  }
  },
  "versions": [
   {
+   "version": "11.0.0",
+   "downloads": 20,
+   "base": "10.0.0",
+   "testnet": {
+    "payment": "broken"
+   },
+   "errors": {
+    "payment": "invalid parameters"
+   },
+   "mainnet": {
+    "transactions": 0,
+    "latestLedger": true
+   }
+  },
+  {
+   "version": "11.0.1",
+   "downloads": 14,
+   "base": "10.0.0",
+   "testnet": {
+    "payment": "broken"
+   },
+   "errors": {
+    "payment": "invalid parameters"
+   },
+   "mainnet": {
+    "transactions": 0,
+    "latestLedger": true
+   }
+  },
+  {
+   "version": "11.1.0",
+   "downloads": 30,
+   "base": "10.0.1",
+   "testnet": {
+    "payment": "broken"
+   },
+   "errors": {
+    "payment": "invalid parameters"
+   },
+   "mainnet": {
+    "transactions": 0,
+    "latestLedger": true
+   }
+  },
+  {
+   "version": "11.2.0",
+   "downloads": 14,
+   "base": "10.0.1",
+   "testnet": {
+    "payment": "broken"
+   },
+   "errors": {
+    "payment": "invalid parameters"
+   },
+   "mainnet": {
+    "transactions": 0,
+    "latestLedger": true
+   }
+  },
+  {
+   "version": "11.2.1",
+   "downloads": 32,
+   "base": "10.0.2",
+   "testnet": {
+    "payment": "broken"
+   },
+   "errors": {
+    "payment": "invalid parameters"
+   },
+   "mainnet": {
+    "transactions": 0,
+    "latestLedger": true
+   }
+  },
+  {
+   "version": "11.2.2",
+   "downloads": 92,
+   "base": "11.1.0",
+   "testnet": {
+    "payment": "broken"
+   },
+   "errors": {
+    "payment": "invalid parameters"
+   },
+   "mainnet": {
+    "transactions": 0,
+    "latestLedger": true
+   }
+  },
+  {
    "version": "11.3.0",
-   "downloads": 2266,
+   "downloads": 2233,
+   "base": "11.1.0",
    "testnet": {
     "payment": "works",
     "own-result": "broken",
@@ -25,7 +121,60 @@
     "read-muxed": "broken",
     "read-delegated": "broken",
     "read-shared": "broken",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "own-result": "Bad union switch: 4",
+    "airdrop": "The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined",
+    "events": "XDR Read Error: unknown ScAddressType member for value 3",
+    "field-pagingToken": "the network no longer sends it, so it is always undefined",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "read-muxed": "Bad union switch: 4",
+    "read-delegated": "Bad union switch: 4",
+    "read-shared": "Bad union switch: 4",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type"
+   },
+   "mainnet": {
+    "transactions": 0,
+    "latestLedger": true
+   }
+  },
+  {
+   "version": "12.0.0",
+   "downloads": 200,
+   "base": "11.1.0",
+   "testnet": {
+    "payment": "works",
+    "own-result": "broken",
+    "latest-ledger": "works",
+    "account": "works",
+    "airdrop": "broken",
+    "events": "broken",
+    "field-pagingToken": "broken",
+    "field-inSuccessfulContractCall": "broken",
+    "contract-data": "works",
+    "horizon-account": "works",
+    "horizon-payment": "works",
+    "horizon-history": "works",
+    "read-muxed": "broken",
+    "read-delegated": "broken",
+    "read-shared": "broken",
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "own-result": "Bad union switch: 4",
+    "airdrop": "The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined",
+    "events": "XDR Read Error: unknown ScAddressType member for value 3",
+    "field-pagingToken": "the network no longer sends it, so it is always undefined",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "read-muxed": "Bad union switch: 4",
+    "read-delegated": "Bad union switch: 4",
+    "read-shared": "Bad union switch: 4",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type"
    },
    "mainnet": {
     "transactions": 0,
@@ -34,7 +183,8 @@
   },
   {
    "version": "12.0.1",
-   "downloads": 773,
+   "downloads": 740,
+   "base": "12.1.1",
    "testnet": {
     "payment": "works",
     "own-result": "broken",
@@ -53,7 +203,22 @@
     "read-muxed": "broken",
     "read-delegated": "broken",
     "read-shared": "broken",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "own-result": "Bad union switch: 4",
+    "client-send": "Bad union switch: 4",
+    "client": "XDR Read Error: unknown ScSpecType member for value 20",
+    "airdrop": "The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined",
+    "events": "XDR Read Error: unknown ScAddressType member for value 4",
+    "field-pagingToken": "the network no longer sends it, so it is always undefined",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "read-muxed": "Bad union switch: 4",
+    "read-delegated": "Bad union switch: 4",
+    "read-shared": "Bad union switch: 4",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WD2RKLPQWTMWE2UDKSVQZQFPTTXTCNBZ6MFGEMGJBQGL6EILDV7P4AAAAAAAAAAECKMBE"
    },
    "mainnet": {
     "transactions": 0,
@@ -62,7 +227,8 @@
   },
   {
    "version": "12.1.0",
-   "downloads": 933,
+   "downloads": 974,
+   "base": "12.1.1",
    "testnet": {
     "payment": "works",
     "own-result": "broken",
@@ -81,7 +247,22 @@
     "read-muxed": "broken",
     "read-delegated": "broken",
     "read-shared": "broken",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "own-result": "Bad union switch: 4",
+    "client-send": "Bad union switch: 4",
+    "client": "XDR Read Error: unknown ScSpecType member for value 20",
+    "airdrop": "The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined",
+    "events": "XDR Read Error: unknown ScAddressType member for value 3",
+    "field-pagingToken": "the network no longer sends it, so it is always undefined",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "read-muxed": "Bad union switch: 4",
+    "read-delegated": "Bad union switch: 4",
+    "read-shared": "Bad union switch: 4",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WCUMMMSCWJSKXTQPEY7GQP4XAQJE727RLWMRULADMDJKQEMJ3V3RCAAAAAAAAAAECJMTE"
    },
    "mainnet": {
     "transactions": 0,
@@ -90,7 +271,8 @@
   },
   {
    "version": "12.2.0",
-   "downloads": 1077,
+   "downloads": 1092,
+   "base": "12.1.1",
    "testnet": {
     "payment": "works",
     "own-result": "broken",
@@ -109,7 +291,22 @@
     "read-muxed": "broken",
     "read-delegated": "broken",
     "read-shared": "broken",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "own-result": "Bad union switch: 4",
+    "client-send": "Bad union switch: 4",
+    "client": "XDR Read Error: unknown ScSpecType member for value 20",
+    "airdrop": "The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined",
+    "events": "XDR Read Error: unknown ScAddressType member for value 3",
+    "field-pagingToken": "the network no longer sends it, so it is always undefined",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "read-muxed": "Bad union switch: 4",
+    "read-delegated": "Bad union switch: 4",
+    "read-shared": "Bad union switch: 4",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WCUMMMSCWJSKXTQPEY7GQP4XAQJE727RLWMRULADMDJKQEMJ3V3RCAAAAAAAAAAECJMTE"
    },
    "mainnet": {
     "transactions": 0,
@@ -118,7 +315,8 @@
   },
   {
    "version": "12.3.0",
-   "downloads": 21917,
+   "downloads": 23227,
+   "base": "12.1.1",
    "testnet": {
     "payment": "works",
     "own-result": "broken",
@@ -138,7 +336,70 @@
     "read-muxed": "broken",
     "read-delegated": "broken",
     "read-shared": "broken",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "own-result": "Bad union switch: 4",
+    "client-send": "Bad union switch: 4",
+    "client": "XDR Read Error: unknown ScSpecType member for value 20",
+    "airdrop": "The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined",
+    "events": "XDR Read Error: unknown ScAddressType member for value 3",
+    "field-pagingToken": "the network no longer sends it, so it is always undefined",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "Bad union switch: 4",
+    "read-muxed": "Bad union switch: 4",
+    "read-delegated": "Bad union switch: 4",
+    "read-shared": "Bad union switch: 4",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WCUMMMSCWJSKXTQPEY7GQP4XAQJE727RLWMRULADMDJKQEMJ3V3RCAAAAAAAAAAECJMTE"
+   },
+   "mainnet": {
+    "transactions": 0,
+    "latestLedger": true,
+    "transactionPages": 0
+   }
+  },
+  {
+   "version": "13.0.0",
+   "downloads": 511,
+   "base": "13.1.0",
+   "testnet": {
+    "payment": "works",
+    "own-result": "broken",
+    "client-send": "broken",
+    "client": "broken",
+    "latest-ledger": "works",
+    "account": "works",
+    "airdrop": "broken",
+    "events": "broken",
+    "field-pagingToken": "broken",
+    "field-inSuccessfulContractCall": "broken",
+    "transactions": "broken",
+    "contract-data": "works",
+    "horizon-account": "works",
+    "horizon-payment": "works",
+    "horizon-history": "works",
+    "read-muxed": "broken",
+    "read-delegated": "broken",
+    "read-shared": "broken",
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "own-result": "Bad union switch: 4",
+    "client-send": "Bad union switch: 4",
+    "client": "XDR Read Error: unknown ScSpecType member for value 20",
+    "airdrop": "The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined",
+    "events": "XDR Read Error: unknown ScAddressType member for value 3",
+    "field-pagingToken": "the network no longer sends it, so it is always undefined",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "Bad union switch: 4",
+    "read-muxed": "Bad union switch: 4",
+    "read-delegated": "Bad union switch: 4",
+    "read-shared": "Bad union switch: 4",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WCUMMMSCWJSKXTQPEY7GQP4XAQJE727RLWMRULADMDJKQEMJ3V3RCAAAAAAAAAAECJMTE"
    },
    "mainnet": {
     "transactions": 0,
@@ -148,7 +409,8 @@
   },
   {
    "version": "13.1.0",
-   "downloads": 2667,
+   "downloads": 2738,
+   "base": "13.1.0",
    "testnet": {
     "payment": "works",
     "own-result": "broken",
@@ -168,7 +430,23 @@
     "read-muxed": "broken",
     "read-delegated": "broken",
     "read-shared": "broken",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "own-result": "Bad union switch: 4",
+    "client-send": "Bad union switch: 4",
+    "client": "XDR Read Error: unknown ScSpecType member for value 20",
+    "airdrop": "Bad union switch: 4",
+    "events": "XDR Read Error: unknown ScAddressType member for value 3",
+    "field-pagingToken": "the network no longer sends it, so it is always undefined",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "Bad union switch: 4",
+    "read-muxed": "Bad union switch: 4",
+    "read-delegated": "Bad union switch: 4",
+    "read-shared": "Bad union switch: 4",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WCUMMMSCWJSKXTQPEY7GQP4XAQJE727RLWMRULADMDJKQEMJ3V3RCAAAAAAAAAAECJMTE"
    },
    "mainnet": {
     "transactions": 0,
@@ -178,7 +456,8 @@
   },
   {
    "version": "13.2.0",
-   "downloads": 887,
+   "downloads": 802,
+   "base": "13.1.0",
    "testnet": {
     "payment": "works",
     "own-result": "broken",
@@ -198,7 +477,23 @@
     "read-muxed": "broken",
     "read-delegated": "broken",
     "read-shared": "broken",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "own-result": "Bad union switch: 4",
+    "client-send": "Bad union switch: 4",
+    "client": "XDR Read Error: unknown ScSpecType member for value 20",
+    "airdrop": "Bad union switch: 4",
+    "events": "XDR Read Error: unknown ScAddressType member for value 3",
+    "field-pagingToken": "the network no longer sends it, so it is always undefined",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "Bad union switch: 4",
+    "read-muxed": "Bad union switch: 4",
+    "read-delegated": "Bad union switch: 4",
+    "read-shared": "Bad union switch: 4",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WCUMMMSCWJSKXTQPEY7GQP4XAQJE727RLWMRULADMDJKQEMJ3V3RCAAAAAAAAAAECJMTE"
    },
    "mainnet": {
     "transactions": 0,
@@ -208,7 +503,8 @@
   },
   {
    "version": "13.3.0",
-   "downloads": 112236,
+   "downloads": 90928,
+   "base": "13.1.0",
    "testnet": {
     "payment": "works",
     "own-result": "broken",
@@ -228,7 +524,23 @@
     "read-muxed": "broken",
     "read-delegated": "broken",
     "read-shared": "broken",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "own-result": "Bad union switch: 4",
+    "client-send": "Bad union switch: 4",
+    "client": "XDR Read Error: unknown ScSpecType member for value 20",
+    "airdrop": "Bad union switch: 4",
+    "events": "XDR Read Error: unknown ScAddressType member for value 3",
+    "field-pagingToken": "the network no longer sends it, so it is always undefined",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "Bad union switch: 4",
+    "read-muxed": "Bad union switch: 4",
+    "read-delegated": "Bad union switch: 4",
+    "read-shared": "Bad union switch: 4",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WCUMMMSCWJSKXTQPEY7GQP4XAQJE727RLWMRULADMDJKQEMJ3V3RCAAAAAAAAAAECJMTE"
    },
    "mainnet": {
     "transactions": 0,
@@ -238,7 +550,8 @@
   },
   {
    "version": "14.0.0",
-   "downloads": 4147,
+   "downloads": 4994,
+   "base": "14.1.0",
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -258,7 +571,60 @@
     "read-muxed": "broken",
     "read-delegated": "broken",
     "read-shared": "broken",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "field-pagingToken": "the network no longer sends it, so it is always undefined",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "XDR Read Error: unknown SorobanCredentialsType member for value 2",
+    "read-muxed": "XDR Read Error: unknown ScAddressType member for value 5",
+    "read-delegated": "XDR Read Error: unknown SorobanCredentialsType member for value 3",
+    "read-shared": "XDR Read Error: unknown ScValType member for value 22",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WCUMMMSCWJSKXTQPEY7GQP4XAQJE727RLWMRULADMDJKQEMJ3V3RCAAAAAAAAAAECJMTE"
+   },
+   "mainnet": {
+    "transactions": 50,
+    "latestLedger": true,
+    "transactionPages": 10
+   }
+  },
+  {
+   "version": "14.1.0",
+   "downloads": 358,
+   "base": "14.1.0",
+   "testnet": {
+    "payment": "works",
+    "own-result": "works",
+    "client-send": "works",
+    "client": "works",
+    "latest-ledger": "works",
+    "account": "works",
+    "airdrop": "works",
+    "events": "works",
+    "field-pagingToken": "broken",
+    "field-inSuccessfulContractCall": "broken",
+    "transactions": "broken",
+    "contract-data": "works",
+    "horizon-account": "works",
+    "horizon-payment": "works",
+    "horizon-history": "works",
+    "read-muxed": "broken",
+    "read-delegated": "broken",
+    "read-shared": "broken",
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "field-pagingToken": "the network no longer sends it, so it is always undefined",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "XDR Read Error: unknown SorobanCredentialsType member for value 2",
+    "read-muxed": "XDR Read Error: unknown ScAddressType member for value 5",
+    "read-delegated": "XDR Read Error: unknown SorobanCredentialsType member for value 3",
+    "read-shared": "XDR Read Error: unknown ScValType member for value 22",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WCUMMMSCWJSKXTQPEY7GQP4XAQJE727RLWMRULADMDJKQEMJ3V3RCAAAAAAAAAAECJMTE"
    },
    "mainnet": {
     "transactions": 50,
@@ -268,7 +634,8 @@
   },
   {
    "version": "14.1.1",
-   "downloads": 34294,
+   "downloads": 24535,
+   "base": "14.1.0",
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -287,7 +654,17 @@
     "read-muxed": "broken",
     "read-delegated": "broken",
     "read-shared": "broken",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "XDR Read Error: unknown ScAddressType member for value 5",
+    "read-muxed": "XDR Read Error: unknown ScAddressType member for value 5",
+    "read-delegated": "XDR Read Error: unknown SorobanCredentialsType member for value 3",
+    "read-shared": "XDR Read Error: unknown ScValType member for value 22",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WDR6MKHC7ZPDIKQYO3LM3O6S7XZTEYCA6F4AWHI3VI4KYRBHLAFDAAAAAAAAAAAECI5WO"
    },
    "mainnet": {
     "transactions": 50,
@@ -297,7 +674,8 @@
   },
   {
    "version": "14.2.0",
-   "downloads": 94019,
+   "downloads": 83770,
+   "base": "14.1.0",
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -316,7 +694,17 @@
     "read-muxed": "broken",
     "read-delegated": "broken",
     "read-shared": "broken",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "XDR Read Error: unknown ScAddressType member for value 5",
+    "read-muxed": "XDR Read Error: unknown ScAddressType member for value 5",
+    "read-delegated": "XDR Read Error: unknown SorobanCredentialsType member for value 3",
+    "read-shared": "XDR Read Error: unknown ScValType member for value 22",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WDR6MKHC7ZPDIKQYO3LM3O6S7XZTEYCA6F4AWHI3VI4KYRBHLAFDAAAAAAAAAAAECI5WO"
    },
    "mainnet": {
     "transactions": 50,
@@ -326,7 +714,8 @@
   },
   {
    "version": "14.3.0",
-   "downloads": 766,
+   "downloads": 741,
+   "base": "14.1.0",
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -346,7 +735,61 @@
     "read-muxed": "broken",
     "read-delegated": "broken",
     "read-shared": "broken",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "XDR Read Error: unknown ScAddressType member for value 5",
+    "ledgers": "XDR Read Error: unknown StellarValueType member for value 3",
+    "read-muxed": "XDR Read Error: unknown ScAddressType member for value 5",
+    "read-delegated": "XDR Read Error: unknown SorobanCredentialsType member for value 3",
+    "read-shared": "XDR Read Error: unknown ScValType member for value 22",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WDR6MKHC7ZPDIKQYO3LM3O6S7XZTEYCA6F4AWHI3VI4KYRBHLAFDAAAAAAAAAAAECI5WO"
+   },
+   "mainnet": {
+    "transactions": 50,
+    "latestLedger": true,
+    "transactionPages": 10,
+    "ledgerPages": 0
+   }
+  },
+  {
+   "version": "14.3.2",
+   "downloads": 62,
+   "base": "14.1.0",
+   "testnet": {
+    "payment": "works",
+    "own-result": "works",
+    "client-send": "works",
+    "client": "works",
+    "latest-ledger": "works",
+    "account": "works",
+    "airdrop": "works",
+    "events": "works",
+    "field-inSuccessfulContractCall": "broken",
+    "transactions": "broken",
+    "ledgers": "broken",
+    "contract-data": "works",
+    "horizon-account": "works",
+    "horizon-payment": "works",
+    "horizon-history": "works",
+    "read-muxed": "broken",
+    "read-delegated": "broken",
+    "read-shared": "broken",
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "XDR Read Error: unknown ScAddressType member for value 5",
+    "ledgers": "XDR Read Error: unknown StellarValueType member for value 3",
+    "read-muxed": "XDR Read Error: unknown ScAddressType member for value 5",
+    "read-delegated": "XDR Read Error: unknown SorobanCredentialsType member for value 3",
+    "read-shared": "XDR Read Error: unknown ScValType member for value 22",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WDR6MKHC7ZPDIKQYO3LM3O6S7XZTEYCA6F4AWHI3VI4KYRBHLAFDAAAAAAAAAAAECI5WO"
    },
    "mainnet": {
     "transactions": 50,
@@ -357,7 +800,8 @@
   },
   {
    "version": "14.3.3",
-   "downloads": 3925,
+   "downloads": 3149,
+   "base": "14.1.0",
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -377,7 +821,147 @@
     "read-muxed": "broken",
     "read-delegated": "broken",
     "read-shared": "broken",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "XDR Read Error: unknown ScAddressType member for value 5",
+    "ledgers": "XDR Read Error: unknown StellarValueType member for value 3",
+    "read-muxed": "XDR Read Error: unknown ScAddressType member for value 5",
+    "read-delegated": "XDR Read Error: unknown SorobanCredentialsType member for value 3",
+    "read-shared": "XDR Read Error: unknown ScValType member for value 22",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WDR6MKHC7ZPDIKQYO3LM3O6S7XZTEYCA6F4AWHI3VI4KYRBHLAFDAAAAAAAAAAAECI5WO"
+   },
+   "mainnet": {
+    "transactions": 50,
+    "latestLedger": true,
+    "transactionPages": 10,
+    "ledgerPages": 0
+   }
+  },
+  {
+   "version": "14.4.0",
+   "downloads": 29,
+   "base": "14.1.0",
+   "testnet": {
+    "payment": "works",
+    "own-result": "works",
+    "client-send": "works",
+    "client": "works",
+    "latest-ledger": "works",
+    "account": "works",
+    "airdrop": "works",
+    "events": "works",
+    "field-inSuccessfulContractCall": "broken",
+    "transactions": "broken",
+    "ledgers": "broken",
+    "contract-data": "works",
+    "horizon-account": "works",
+    "horizon-payment": "works",
+    "horizon-history": "works",
+    "read-muxed": "broken",
+    "read-delegated": "broken",
+    "read-shared": "broken",
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "XDR Read Error: unknown ScAddressType member for value 5",
+    "ledgers": "XDR Read Error: unknown StellarValueType member for value 3",
+    "read-muxed": "XDR Read Error: unknown ScAddressType member for value 5",
+    "read-delegated": "XDR Read Error: unknown SorobanCredentialsType member for value 3",
+    "read-shared": "XDR Read Error: unknown ScValType member for value 22",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WDR6MKHC7ZPDIKQYO3LM3O6S7XZTEYCA6F4AWHI3VI4KYRBHLAFDAAAAAAAAAAAECI5WO"
+   },
+   "mainnet": {
+    "transactions": 50,
+    "latestLedger": true,
+    "transactionPages": 10,
+    "ledgerPages": 0
+   }
+  },
+  {
+   "version": "14.4.1",
+   "downloads": 11,
+   "base": "14.1.0",
+   "testnet": {
+    "payment": "works",
+    "own-result": "works",
+    "client-send": "works",
+    "client": "works",
+    "latest-ledger": "works",
+    "account": "works",
+    "airdrop": "works",
+    "events": "works",
+    "field-inSuccessfulContractCall": "broken",
+    "transactions": "broken",
+    "ledgers": "broken",
+    "contract-data": "works",
+    "horizon-account": "works",
+    "horizon-payment": "works",
+    "horizon-history": "works",
+    "read-muxed": "broken",
+    "read-delegated": "broken",
+    "read-shared": "broken",
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "XDR Read Error: unknown ScAddressType member for value 5",
+    "ledgers": "XDR Read Error: unknown StellarValueType member for value 3",
+    "read-muxed": "XDR Read Error: unknown ScAddressType member for value 5",
+    "read-delegated": "XDR Read Error: unknown SorobanCredentialsType member for value 3",
+    "read-shared": "XDR Read Error: unknown ScValType member for value 22",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WDR6MKHC7ZPDIKQYO3LM3O6S7XZTEYCA6F4AWHI3VI4KYRBHLAFDAAAAAAAAAAAECI5WO"
+   },
+   "mainnet": {
+    "transactions": 50,
+    "latestLedger": true,
+    "transactionPages": 10,
+    "ledgerPages": 0
+   }
+  },
+  {
+   "version": "14.4.2",
+   "downloads": 46,
+   "base": "14.1.0",
+   "testnet": {
+    "payment": "works",
+    "own-result": "works",
+    "client-send": "works",
+    "client": "works",
+    "latest-ledger": "works",
+    "account": "works",
+    "airdrop": "works",
+    "events": "works",
+    "field-inSuccessfulContractCall": "broken",
+    "transactions": "broken",
+    "ledgers": "broken",
+    "contract-data": "works",
+    "horizon-account": "works",
+    "horizon-payment": "works",
+    "horizon-history": "works",
+    "read-muxed": "broken",
+    "read-delegated": "broken",
+    "read-shared": "broken",
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "XDR Read Error: unknown ScAddressType member for value 5",
+    "ledgers": "XDR Read Error: unknown StellarValueType member for value 3",
+    "read-muxed": "XDR Read Error: unknown ScAddressType member for value 5",
+    "read-delegated": "XDR Read Error: unknown SorobanCredentialsType member for value 3",
+    "read-shared": "XDR Read Error: unknown ScValType member for value 22",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WDR6MKHC7ZPDIKQYO3LM3O6S7XZTEYCA6F4AWHI3VI4KYRBHLAFDAAAAAAAAAAAECI5WO"
    },
    "mainnet": {
     "transactions": 50,
@@ -388,7 +972,8 @@
   },
   {
    "version": "14.4.3",
-   "downloads": 2971,
+   "downloads": 2723,
+   "base": "14.1.0",
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -408,7 +993,18 @@
     "read-muxed": "broken",
     "read-delegated": "broken",
     "read-shared": "broken",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "XDR Read Error: unknown ScAddressType member for value 5",
+    "ledgers": "XDR Read Error: unknown StellarValueType member for value 3",
+    "read-muxed": "XDR Read Error: unknown ScAddressType member for value 5",
+    "read-delegated": "XDR Read Error: unknown SorobanCredentialsType member for value 3",
+    "read-shared": "XDR Read Error: unknown ScValType member for value 22",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WDR6MKHC7ZPDIKQYO3LM3O6S7XZTEYCA6F4AWHI3VI4KYRBHLAFDAAAAAAAAAAAECI5WO"
    },
    "mainnet": {
     "transactions": 50,
@@ -419,7 +1015,8 @@
   },
   {
    "version": "14.5.0",
-   "downloads": 4698,
+   "downloads": 4835,
+   "base": "14.1.0",
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -439,7 +1036,61 @@
     "read-muxed": "broken",
     "read-delegated": "broken",
     "read-shared": "broken",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "XDR Read Error: unknown SorobanCredentialsType member for value 2",
+    "ledgers": "XDR Read Error: unknown StellarValueType member for value 3",
+    "read-muxed": "XDR Read Error: unknown ScAddressType member for value 5",
+    "read-delegated": "XDR Read Error: unknown SorobanCredentialsType member for value 3",
+    "read-shared": "XDR Read Error: unknown ContractExecutableType member for value 2",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WAXPURWIZN64WEPCOLKC5KWUM42EZ544HRSSSBQOQNNALVGUGBEX6AAAAAAAAAAECI6GC"
+   },
+   "mainnet": {
+    "transactions": 50,
+    "latestLedger": true,
+    "transactionPages": 10,
+    "ledgerPages": 0
+   }
+  },
+  {
+   "version": "14.6.0",
+   "downloads": 321,
+   "base": "14.1.0",
+   "testnet": {
+    "payment": "works",
+    "own-result": "works",
+    "client-send": "works",
+    "client": "works",
+    "latest-ledger": "works",
+    "account": "works",
+    "airdrop": "works",
+    "events": "works",
+    "field-inSuccessfulContractCall": "broken",
+    "transactions": "broken",
+    "ledgers": "broken",
+    "contract-data": "works",
+    "horizon-account": "works",
+    "horizon-payment": "works",
+    "horizon-history": "works",
+    "read-muxed": "broken",
+    "read-delegated": "broken",
+    "read-shared": "broken",
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "XDR Read Error: unknown SorobanCredentialsType member for value 2",
+    "ledgers": "XDR Read Error: unknown StellarValueType member for value 3",
+    "read-muxed": "XDR Read Error: unknown ScAddressType member for value 5",
+    "read-delegated": "XDR Read Error: unknown SorobanCredentialsType member for value 3",
+    "read-shared": "XDR Read Error: unknown ContractExecutableType member for value 2",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WAXPURWIZN64WEPCOLKC5KWUM42EZ544HRSSSBQOQNNALVGUGBEX6AAAAAAAAAAECI6GC"
    },
    "mainnet": {
     "transactions": 50,
@@ -450,7 +1101,8 @@
   },
   {
    "version": "14.6.1",
-   "downloads": 38210,
+   "downloads": 36323,
+   "base": "14.1.0",
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -470,7 +1122,61 @@
     "read-muxed": "broken",
     "read-delegated": "broken",
     "read-shared": "broken",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "XDR Read Error: unknown SorobanCredentialsType member for value 2",
+    "ledgers": "XDR Read Error: unknown StellarValueType member for value 3",
+    "read-muxed": "XDR Read Error: unknown ScAddressType member for value 5",
+    "read-delegated": "XDR Read Error: unknown SorobanCredentialsType member for value 3",
+    "read-shared": "XDR Read Error: unknown ContractExecutableType member for value 2",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WAXPURWIZN64WEPCOLKC5KWUM42EZ544HRSSSBQOQNNALVGUGBEX6AAAAAAAAAAECI6GC"
+   },
+   "mainnet": {
+    "transactions": 50,
+    "latestLedger": true,
+    "transactionPages": 10,
+    "ledgerPages": 0
+   }
+  },
+  {
+   "version": "15.0.0",
+   "downloads": 156,
+   "base": "15.0.0",
+   "testnet": {
+    "payment": "works",
+    "own-result": "works",
+    "client-send": "works",
+    "client": "works",
+    "latest-ledger": "works",
+    "account": "works",
+    "airdrop": "works",
+    "events": "works",
+    "field-inSuccessfulContractCall": "broken",
+    "transactions": "broken",
+    "ledgers": "broken",
+    "contract-data": "works",
+    "horizon-account": "works",
+    "horizon-payment": "works",
+    "horizon-history": "works",
+    "read-muxed": "broken",
+    "read-delegated": "broken",
+    "read-shared": "broken",
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "XDR Read Error: unknown SorobanCredentialsType member for value 2",
+    "ledgers": "XDR Read Error: unknown StellarValueType member for value 3",
+    "read-muxed": "XDR Read Error: unknown ScAddressType member for value 5",
+    "read-delegated": "XDR Read Error: unknown SorobanCredentialsType member for value 3",
+    "read-shared": "XDR Read Error: unknown ContractExecutableType member for value 2",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WAXPURWIZN64WEPCOLKC5KWUM42EZ544HRSSSBQOQNNALVGUGBEX6AAAAAAAAAAECI6GC"
    },
    "mainnet": {
     "transactions": 50,
@@ -481,7 +1187,8 @@
   },
   {
    "version": "15.0.1",
-   "downloads": 2633,
+   "downloads": 2535,
+   "base": "15.0.0",
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -501,7 +1208,18 @@
     "read-muxed": "broken",
     "read-delegated": "broken",
     "read-shared": "broken",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "XDR Read Error: unknown SorobanCredentialsType member for value 2",
+    "ledgers": "XDR Read Error: unknown StellarValueType member for value 3",
+    "read-muxed": "XDR Read Error: unknown ScAddressType member for value 5",
+    "read-delegated": "XDR Read Error: unknown SorobanCredentialsType member for value 3",
+    "read-shared": "XDR Read Error: unknown ContractExecutableType member for value 2",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WAXPURWIZN64WEPCOLKC5KWUM42EZ544HRSSSBQOQNNALVGUGBEX6AAAAAAAAAAECI6GC"
    },
    "mainnet": {
     "transactions": 50,
@@ -512,7 +1230,8 @@
   },
   {
    "version": "15.1.0",
-   "downloads": 25303,
+   "downloads": 23916,
+   "base": "15.0.0",
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -532,7 +1251,61 @@
     "read-muxed": "broken",
     "read-delegated": "broken",
     "read-shared": "broken",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "latest-ledger": "XDR Read Error: unknown StellarValueType member for value 3",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "XDR Read Error: unknown SorobanCredentialsType member for value 2",
+    "ledgers": "XDR Read Error: unknown StellarValueType member for value 3",
+    "read-muxed": "XDR Read Error: unknown ScAddressType member for value 5",
+    "read-delegated": "XDR Read Error: unknown SorobanCredentialsType member for value 3",
+    "read-shared": "XDR Read Error: unknown ContractExecutableType member for value 2",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WAXPURWIZN64WEPCOLKC5KWUM42EZ544HRSSSBQOQNNALVGUGBEX6AAAAAAAAAAECI6GC"
+   },
+   "mainnet": {
+    "transactions": 50,
+    "latestLedger": false,
+    "transactionPages": 10,
+    "ledgerPages": 0
+   }
+  },
+  {
+   "version": "16.0.0",
+   "downloads": 492,
+   "testnet": {
+    "payment": "works",
+    "own-result": "works",
+    "client-send": "works",
+    "client": "works",
+    "latest-ledger": "broken",
+    "account": "works",
+    "airdrop": "works",
+    "events": "works",
+    "field-inSuccessfulContractCall": "broken",
+    "transactions": "broken",
+    "ledgers": "broken",
+    "contract-data": "works",
+    "horizon-account": "works",
+    "horizon-payment": "works",
+    "horizon-history": "works",
+    "read-muxed": "broken",
+    "read-delegated": "works",
+    "read-shared": "broken",
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "latest-ledger": "XDR Read Error: unknown StellarValueType member for value 3",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "XDR Read Error: unknown ScAddressType member for value 5",
+    "ledgers": "XDR Read Error: unknown StellarValueType member for value 3",
+    "read-muxed": "XDR Read Error: unknown ScAddressType member for value 5",
+    "read-shared": "XDR Read Error: unknown ContractExecutableType member for value 2",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WAXPURWIZN64WEPCOLKC5KWUM42EZ544HRSSSBQOQNNALVGUGBEX6AAAAAAAAAAECI6GC"
    },
    "mainnet": {
     "transactions": 50,
@@ -543,7 +1316,7 @@
   },
   {
    "version": "16.0.1",
-   "downloads": 45202,
+   "downloads": 40796,
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -563,7 +1336,18 @@
     "read-muxed": "broken",
     "read-delegated": "works",
     "read-shared": "broken",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "latest-ledger": "XDR Read Error: unknown StellarValueType member for value 3",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "XDR Read Error: unknown ScAddressType member for value 5",
+    "ledgers": "XDR Read Error: unknown StellarValueType member for value 3",
+    "read-muxed": "XDR Read Error: unknown ScAddressType member for value 5",
+    "read-shared": "XDR Read Error: unknown ContractExecutableType member for value 2",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WAXPURWIZN64WEPCOLKC5KWUM42EZ544HRSSSBQOQNNALVGUGBEX6AAAAAAAAAAECI6GC"
    },
    "mainnet": {
     "transactions": 50,
@@ -574,7 +1358,7 @@
   },
   {
    "version": "16.1.0",
-   "downloads": 2896,
+   "downloads": 2908,
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -594,7 +1378,18 @@
     "read-muxed": "broken",
     "read-delegated": "works",
     "read-shared": "broken",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "latest-ledger": "XDR Read Error: unknown StellarValueType member for value 3",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "XDR Read Error: unknown ScAddressType member for value 5",
+    "ledgers": "XDR Read Error: unknown StellarValueType member for value 3",
+    "read-muxed": "XDR Read Error: unknown ScAddressType member for value 5",
+    "read-shared": "XDR Read Error: unknown ContractExecutableType member for value 2",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WAXPURWIZN64WEPCOLKC5KWUM42EZ544HRSSSBQOQNNALVGUGBEX6AAAAAAAAAAECI6GC"
    },
    "mainnet": {
     "transactions": 50,
@@ -605,7 +1400,7 @@
   },
   {
    "version": "16.2.0",
-   "downloads": 12878,
+   "downloads": 11774,
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -625,7 +1420,18 @@
     "read-muxed": "broken",
     "read-delegated": "works",
     "read-shared": "broken",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "latest-ledger": "XDR Read Error: unknown StellarValueType member for value 3",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "XDR Read Error: unknown ScAddressType member for value 5",
+    "ledgers": "XDR Read Error: unknown StellarValueType member for value 3",
+    "read-muxed": "XDR Read Error: unknown ScAddressType member for value 5",
+    "read-shared": "XDR Read Error: unknown ScValType member for value 22",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WATA5KLQQWZVSTWEOK4CC26JPMQQCCOXZ3TXMAZZNATQYTG2MVILIAAAAAAAAAAECKS3Y"
    },
    "mainnet": {
     "transactions": 50,
@@ -636,7 +1442,7 @@
   },
   {
    "version": "16.3.0",
-   "downloads": 6191,
+   "downloads": 6164,
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -656,7 +1462,17 @@
     "read-muxed": "broken",
     "read-delegated": "works",
     "read-shared": "works",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "latest-ledger": "XDR Read Error: unknown StellarValueType member for value 3",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "XDR Read Error: unknown ScAddressType member for value 5",
+    "ledgers": "XDR Read Error: unknown StellarValueType member for value 3",
+    "read-muxed": "XDR Read Error: unknown ScAddressType member for value 5",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WATA5KLQQWZVSTWEOK4CC26JPMQQCCOXZ3TXMAZZNATQYTG2MVILIAAAAAAAAAAECKS3Y"
    },
    "mainnet": {
     "transactions": 50,
@@ -667,7 +1483,7 @@
   },
   {
    "version": "16.3.1",
-   "downloads": 3881,
+   "downloads": 3266,
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -687,7 +1503,17 @@
     "read-muxed": "broken",
     "read-delegated": "works",
     "read-shared": "works",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "latest-ledger": "XDR Read Error: unknown StellarValueType member for value 3",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "XDR Read Error: unknown ScAddressType member for value 5",
+    "ledgers": "XDR Read Error: unknown StellarValueType member for value 3",
+    "read-muxed": "XDR Read Error: unknown ScAddressType member for value 5",
+    "open-transaction": "XDR Read Error: unknown ScAddressType member for value 5",
+    "address": "Unsupported address type: WATA5KLQQWZVSTWEOK4CC26JPMQQCCOXZ3TXMAZZNATQYTG2MVILIAAAAAAAAAAECKS3Y"
    },
    "mainnet": {
     "transactions": 50,
@@ -698,7 +1524,7 @@
   },
   {
    "version": "16.4.0",
-   "downloads": 9069,
+   "downloads": 7025,
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -718,7 +1544,12 @@
     "read-muxed": "works",
     "read-delegated": "works",
     "read-shared": "works",
-    "open-transaction": "works"
+    "open-transaction": "works",
+    "address": "broken"
+   },
+   "errors": {
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "address": "Unsupported address type: WATA5KLQQWZVSTWEOK4CC26JPMQQCCOXZ3TXMAZZNATQYTG2MVILIAAAAAAAAAAECKS3Y"
    },
    "mainnet": {
     "transactions": 50,
@@ -729,7 +1560,7 @@
   },
   {
    "version": "16.4.1",
-   "downloads": 65472,
+   "downloads": 53297,
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -749,7 +1580,12 @@
     "read-muxed": "works",
     "read-delegated": "works",
     "read-shared": "works",
-    "open-transaction": "works"
+    "open-transaction": "works",
+    "address": "broken"
+   },
+   "errors": {
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "address": "Unsupported address type: WATA5KLQQWZVSTWEOK4CC26JPMQQCCOXZ3TXMAZZNATQYTG2MVILIAAAAAAAAAAECKS3Y"
    },
    "mainnet": {
     "transactions": 50,
@@ -760,7 +1596,7 @@
   },
   {
    "version": "17.0.0",
-   "downloads": 7296,
+   "downloads": 5975,
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -780,7 +1616,17 @@
     "read-muxed": "broken",
     "read-delegated": "works",
     "read-shared": "works",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "latest-ledger": "LedgerHeader.scpValue.ext.v: unknown enum value 3",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "TransactionMeta.v4.v4.diagnosticEvents[0].event.body.v0.v0.data.scvVec.vec.value[2].scvAddress.address.type: unknown enum value 5",
+    "ledgers": "LedgerCloseMeta.v2.v2.ledgerHeader.header.scpValue.ext.v: unknown enum value 3",
+    "read-muxed": "TransactionMeta.v4.v4.diagnosticEvents[0].event.body.v0.v0.data.scvVec.vec.value[2].scvAddress.address.type: unknown enum value 5",
+    "open-transaction": "TransactionEnvelope.envelopeTypeTx.v1.tx.operations[0].body.invokeHostFunction.invokeHostFunctionOp.hostFunction.hostFunctionTypeInvokeContract.invokeContract.a",
+    "address": "Unsupported address type: WDPXA65DLYYY44UUM42JWT65IX3RAYA33LMNKKJNPCG2DCAOX5HX2AAAAAAAAAAECLM2A"
    },
    "mainnet": {
     "transactions": 50,
@@ -791,7 +1637,7 @@
   },
   {
    "version": "17.0.1",
-   "downloads": 3604,
+   "downloads": 3737,
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -811,7 +1657,17 @@
     "read-muxed": "broken",
     "read-delegated": "works",
     "read-shared": "works",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "latest-ledger": "LedgerHeader.scpValue.ext.v: unknown enum value 3",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "TransactionMeta.v4.v4.diagnosticEvents[0].event.body.v0.v0.data.scvVec.vec.value[2].scvAddress.address.type: unknown enum value 5",
+    "ledgers": "LedgerCloseMeta.v2.v2.ledgerHeader.header.scpValue.ext.v: unknown enum value 3",
+    "read-muxed": "TransactionMeta.v4.v4.diagnosticEvents[0].event.body.v0.v0.data.scvVec.vec.value[2].scvAddress.address.type: unknown enum value 5",
+    "open-transaction": "TransactionEnvelope.envelopeTypeTx.v1.tx.operations[0].body.invokeHostFunction.invokeHostFunctionOp.hostFunction.hostFunctionTypeInvokeContract.invokeContract.a",
+    "address": "Unsupported address type: WATA5KLQQWZVSTWEOK4CC26JPMQQCCOXZ3TXMAZZNATQYTG2MVILIAAAAAAAAAAECKS3Y"
    },
    "mainnet": {
     "transactions": 50,
@@ -822,7 +1678,7 @@
   },
   {
    "version": "17.1.0",
-   "downloads": 7934,
+   "downloads": 8036,
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -842,7 +1698,17 @@
     "read-muxed": "broken",
     "read-delegated": "works",
     "read-shared": "works",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "latest-ledger": "LedgerHeader.scpValue.ext.v: unknown enum value 3",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "TransactionMeta.v4.v4.diagnosticEvents[0].event.body.v0.v0.data.scvVec.vec.value[2].scvAddress.address.type: unknown enum value 5",
+    "ledgers": "LedgerCloseMeta.v2.v2.ledgerHeader.header.scpValue.ext.v: unknown enum value 3",
+    "read-muxed": "TransactionMeta.v4.v4.diagnosticEvents[0].event.body.v0.v0.data.scvVec.vec.value[2].scvAddress.address.type: unknown enum value 5",
+    "open-transaction": "TransactionEnvelope.envelopeTypeTx.v1.tx.operations[0].body.invokeHostFunction.invokeHostFunctionOp.hostFunction.hostFunctionTypeInvokeContract.invokeContract.a",
+    "address": "Unsupported address type: WATA5KLQQWZVSTWEOK4CC26JPMQQCCOXZ3TXMAZZNATQYTG2MVILIAAAAAAAAAAECKS3Y"
    },
    "mainnet": {
     "transactions": 50,
@@ -853,7 +1719,7 @@
   },
   {
    "version": "17.2.0",
-   "downloads": 1569,
+   "downloads": 1580,
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -873,7 +1739,17 @@
     "read-muxed": "broken",
     "read-delegated": "works",
     "read-shared": "works",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "latest-ledger": "LedgerHeader.scpValue.ext.v: unknown enum value 3",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "TransactionMeta.v4.v4.diagnosticEvents[0].event.body.v0.v0.data.scvVec.vec.value[2].scvAddress.address.type: unknown enum value 5",
+    "ledgers": "LedgerCloseMeta.v2.v2.ledgerHeader.header.scpValue.ext.v: unknown enum value 3",
+    "read-muxed": "TransactionMeta.v4.v4.diagnosticEvents[0].event.body.v0.v0.data.scvVec.vec.value[2].scvAddress.address.type: unknown enum value 5",
+    "open-transaction": "TransactionEnvelope.envelopeTypeTx.v1.tx.operations[0].body.invokeHostFunction.invokeHostFunctionOp.hostFunction.hostFunctionTypeInvokeContract.invokeContract.a",
+    "address": "Unsupported address type: WATA5KLQQWZVSTWEOK4CC26JPMQQCCOXZ3TXMAZZNATQYTG2MVILIAAAAAAAAAAECKS3Y"
    },
    "mainnet": {
     "transactions": 50,
@@ -884,7 +1760,7 @@
   },
   {
    "version": "17.2.1",
-   "downloads": 26354,
+   "downloads": 23174,
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -904,7 +1780,17 @@
     "read-muxed": "broken",
     "read-delegated": "works",
     "read-shared": "works",
-    "open-transaction": "broken"
+    "open-transaction": "broken",
+    "address": "broken"
+   },
+   "errors": {
+    "latest-ledger": "LedgerHeader.scpValue.ext.v: unknown enum value 3",
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined",
+    "transactions": "TransactionMeta.v4.v4.diagnosticEvents[0].event.body.v0.v0.data.scvVec.vec.value[2].scvAddress.address.type: unknown enum value 5",
+    "ledgers": "LedgerCloseMeta.v2.v2.ledgerHeader.header.scpValue.ext.v: unknown enum value 3",
+    "read-muxed": "TransactionMeta.v4.v4.diagnosticEvents[0].event.body.v0.v0.data.scvVec.vec.value[2].scvAddress.address.type: unknown enum value 5",
+    "open-transaction": "TransactionEnvelope.envelopeTypeTx.v1.tx.operations[0].body.invokeHostFunction.invokeHostFunctionOp.hostFunction.hostFunctionTypeInvokeContract.invokeContract.a",
+    "address": "Unsupported address type: WDKRNHZRFUBGGJSUHAC7OUQZO2ETJLZTUJDNKSMO62HTNBCUCOOFQAAAAAAAAAAECKQA2"
    },
    "mainnet": {
     "transactions": 50,
@@ -915,7 +1801,7 @@
   },
   {
    "version": "17.3.0",
-   "downloads": 23767,
+   "downloads": 25562,
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -935,7 +1821,11 @@
     "read-muxed": "works",
     "read-delegated": "works",
     "read-shared": "works",
-    "open-transaction": "works"
+    "open-transaction": "works",
+    "address": "works"
+   },
+   "errors": {
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined"
    },
    "mainnet": {
     "transactions": 50,
@@ -946,7 +1836,7 @@
   },
   {
    "version": "17.4.0",
-   "downloads": 43851,
+   "downloads": 41802,
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -966,7 +1856,11 @@
     "read-muxed": "works",
     "read-delegated": "works",
     "read-shared": "works",
-    "open-transaction": "works"
+    "open-transaction": "works",
+    "address": "works"
+   },
+   "errors": {
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined"
    },
    "mainnet": {
     "transactions": 50,
@@ -977,7 +1871,7 @@
   },
   {
    "version": "17.5.0",
-   "downloads": 55815,
+   "downloads": 59924,
    "testnet": {
     "payment": "works",
     "own-result": "works",
@@ -997,7 +1891,11 @@
     "read-muxed": "works",
     "read-delegated": "works",
     "read-shared": "works",
-    "open-transaction": "works"
+    "open-transaction": "works",
+    "address": "works"
+   },
+   "errors": {
+    "field-inSuccessfulContractCall": "the network no longer sends it, so it is always undefined"
    },
    "mainnet": {
     "transactions": 50,
@@ -1008,7 +1906,7 @@
   }
  ],
  "mainnet": {
-  "ledger": 66172393,
+  "ledger": 66182569,
   "transactions": 50,
   "pages": 10
  }

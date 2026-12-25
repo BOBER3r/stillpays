@@ -25,13 +25,20 @@ const FAULTS = [
   ['a failed transaction counts as a success', 'network.js', 'return { status, ledger }', "return { status: 'SUCCESS', ledger }", ['network']],
   ['"try again later" counts as sent', 'network.js', "sent.status !== 'TRY_AGAIN_LATER'", 'true', ['network']],
   ['work that is left is not shown', 'report.js', 'if (upgrade.left.length)', 'if (false)', ['judge']],
+  ['a newer network looks like an ordinary outage', 'main.js', 'return code === 1 ? 1 : 3', 'return code', ['main']],
+  ['a recorded result does not say that it is one', 'report.js', 'if (live.recorded)', 'if (false)', ['main']],
+  ['the other stellar-base is ignored', 'results.js', 'parseInt(sdk.base) !== parseInt(found.base)', 'false', ['verdict']],
+  ['a server that is behind is blamed on the app', 'network.js', '|not.?found|startLedger must be', '', ['verdict']],
+  ['a file name can break the marks in a pull request', 'report.js', ".replace(/,/g, '%2C')", '', ['main']],
+  ['the new name of a function in SDK 17 is missed', 'checks.js', "'TransactionBuilder.fromXDR', 'TransactionBuilder.fromXdr'", "'TransactionBuilder.fromXDR'", ['locate']],
+  ['nobody hears that 16.4.1 fails on W... addresses', 'judge.js', "check.id === 'address' && check.verdict === 'broken'", 'false', ['judge']],
 ];
 
 /** Runs the tests on a copy, broken if there is a fault. Tells if they passed. */
 function passes([, file, line, broken, tests]) {
   const copy = mkdtempSync(join(tmpdir(), 'stillworks-fault-'));
   cpSync(join(repo, 'dist'), join(copy, 'dist'), { recursive: true });
-  for (const name of ['node_modules', 'wasm', 'package.json']) symlinkSync(join(repo, name), join(copy, name));
+  for (const name of ['node_modules', 'wasm', 'metrics', 'package.json']) symlinkSync(join(repo, name), join(copy, name));
   if (file) {
     const path = join(copy, 'dist/src', file);
     const text = readFileSync(path, 'utf8');

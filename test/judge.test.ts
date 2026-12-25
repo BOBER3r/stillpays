@@ -13,13 +13,13 @@ const dir = dirname(fileURLToPath(import.meta.url));
 const checks = (failing: Record<string, LiveCheck['verdict']>): LiveCheck[] => ([
   ['payment', 'RpcServer.sendTransaction'], ['own-result', 'RpcServer.getTransaction'], ['latest-ledger', 'RpcServer.getLatestLedger'],
   ['field-inSuccessfulContractCall', 'EventResponse.inSuccessfulContractCall'], ['read-muxed', 'RpcServer.getTransaction'],
-  ['open-transaction', 'TransactionBuilder.fromXDR'], ['ledgers', 'RpcServer.getLedgers'], ['transactions', 'RpcServer.getTransactions'],
+  ['open-transaction', 'TransactionBuilder.fromXDR'], ['ledgers', 'RpcServer.getLedgers'], ['transactions', 'RpcServer.getTransactions'], ['address', ''],
 ] as const).map(([id, api]) => ({
-  id, api: [api], what: id, verdict: failing[id] ?? 'works', ...(failing[id] && { error: 'Bad union switch: 4' }), ...(id.startsWith('field') && { field: true }),
+  id, api: api ? [api] : [], what: id, verdict: failing[id] ?? 'works', ...(failing[id] && { error: 'Bad union switch: 4' }), ...(id.startsWith('field') && { field: true }),
 }));
 const result = (version: string, failing: Record<string, LiveCheck['verdict']> = {}): LiveResult => ({
   sdk: { name: NAME, version, dir }, current: { name: NAME, version: '17.5.0', dir }, paid: 'abc123',
-  canary: { contractId: 'C', owner: 'G', shapes: [], eventLedger: 1 }, checks: checks(failing),
+  checks: checks(failing),
 });
 
 const PAY = `import { rpc } from '${NAME}';\nexport const read = (h: string) => new rpc.Server('x').getTransaction(h);`;
@@ -141,4 +141,17 @@ test('says what is left to do, and what it did not look at', () => {
   assert.match(text, /Left for you, 1 line:\n\s+a\.ts:9 {2}gone is gone/);
   assert.match(text, /not covered by any check: RpcServer\.getFeeStats/);
   assert.match(text, /get the SDK through this package:\n\s+apps\/web/);
+});
+
+test('W... addresses: a note, because only the owner knows if one can reach the app', () => {
+  const smallest = result('16.4.1', { address: 'broken' });
+  const upgrade = report(PAY, result('13.3.0', { 'own-result': 'broken', address: 'broken' }), smallest);
+  assert.equal(upgrade.upgrade?.version, '16.4.1');
+  const text = render(upgrade, false);
+  assert.match(text, /upgrade to 16\.4\.1\. It can read everything/);
+  assert.match(text, /cannot create or show the new W\.\.\. addresses.*17\.5\.0/);
+  const works = report(PAY, smallest, smallest);
+  assert.deepEqual([works.state, exitCode([works])], ['works', 0]);
+  assert.match(render(works, false), /^WORKS .*passed every check but one\n\n .*W\.\.\. addresses/);
+  assert.doesNotMatch(render(report(PAY, result('17.5.0')), false), /W\.\.\./);
 });
