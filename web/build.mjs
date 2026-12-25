@@ -7,7 +7,7 @@ import { installSdk } from '../dist/src/live.js';
 
 process.chdir(import.meta.dirname);
 mkdirSync('dist/sdk', { recursive: true });
-cpSync('index.html', 'dist/index.html');
+for (const file of ['index.html', 'icon.svg', 'icon.png']) cpSync(file, `dist/${file}`);
 cpSync('../metrics/results.json', 'dist/results.json');
 cpSync('../wasm/stillpays_canary.wasm', 'dist/canary.wasm');
 
