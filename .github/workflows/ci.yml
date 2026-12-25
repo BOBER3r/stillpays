@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npm ci && npm ci --prefix web
+      - run: npm ci && npm run build && npm ci --prefix web
       - run: npx tsc -p web && npm run build --prefix web
   # The sample app is broken on purpose. Code 1 means that the action found it, so a failed build or a dead network does not pass.
   action:

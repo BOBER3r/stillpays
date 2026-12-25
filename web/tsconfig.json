@@ -1,8 +1,8 @@
 {
   "compilerOptions": {
     "target": "es2024", "module": "esnext", "moduleResolution": "bundler", "lib": ["es2024", "dom", "dom.iterable"],
-    "strict": true, "skipLibCheck": true, "noEmit": true,
-    "paths": { "@stellar/stellar-sdk": ["./node_modules/sdk-16"] }
+    "strict": true, "noUncheckedIndexedAccess": true, "skipLibCheck": true, "noEmit": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/shop.ts"]
 }

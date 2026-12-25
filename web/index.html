@@ -29,7 +29,7 @@
     <div class="scene">
       <div class="terminal">
         <div class="screen" id="screen" aria-live="polite"><p>1 flat white</p><p class="big">25 XLM</p></div>
-        <button id="pay" type="button">Pay 25 XLM</button>
+        <button id="pay" class="go" type="button">Pay 25 XLM</button>
       </div>
       <div class="till">
         <div class="slot"></div>
@@ -45,22 +45,29 @@
     <p id="note" role="status"></p>
   </section>
 
+  <section class="check" id="check">
+    <h2>Does your app do this?</h2>
+    <p>Paste a public GitHub repository. Stillworks finds its SDK version and shows the lines that fail. It runs in your browser, reads the code and never runs it.</p>
+    <form id="check-form">
+      <label for="repo">GitHub repository</label>
+      <input id="repo" name="repo" type="text" placeholder="github.com/owner/repo" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+      <button class="go">Check it</button>
+    </form>
+    <p>No app at hand? <button type="button" class="text" id="check-sample">Check the coffee shop from above</button></p>
+    <p id="check-status" role="status"></p>
+    <div id="answers"></div>
+  </section>
+
   <section class="plain">
     <h2>Why this happens</h2>
     <p>In September 2025 a Stellar upgrade put payment results in a new format, and SDK 13 cannot read it. The app still sends the payment, but it cannot read the answer. So it shows an error, and the customer may pay again. Three upgrades in 2026 added more kinds of transactions that older SDKs cannot read.</p>
 
-    <h2>Check your own app</h2>
-    <p>Stillworks installs the exact SDK version from your lockfile, makes a real testnet payment with it, and names the lines in your code that use what failed. It takes about half a minute. It reads your code and never runs it.</p>
+    <h2>On your computer, or every week on GitHub</h2>
+    <p>The command does the same for private code, installs the exact SDK version from your lockfile, and can apply the upgrade. It needs Node 22.12 or newer.</p>
 <pre><code>git clone https://github.com/BOBER3r/stillworks
 cd stillworks &amp;&amp; npm ci
 npm run check -- ../my-app</code></pre>
-<pre class="answer"><code><b>BROKEN</b>  coffee-shop uses functions that fail on SDK 13.3.0
-
-The payment goes through, but the app gets an error
-instead of the result. A user may pay again.
-  <b>src/pay.ts:22</b>  let result = await server.getTransaction(hash);
-
-Fix: upgrade to <b>16.4.1</b>. It passed every check</code></pre>
+    <p>There is also a <a href="https://github.com/BOBER3r/stillworks#every-week-on-github">GitHub Action</a> that marks the lines in a pull request.</p>
 
     <h2>How common it is</h2>
     <p>On 24 December 2026 I ran it on 57 active public projects that use SDK 15 or older. Each square is one project.</p>

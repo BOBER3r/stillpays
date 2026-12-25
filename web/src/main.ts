@@ -1,6 +1,8 @@
 // The page: the terminal shows what the app says, the receipt shows what the network says.
-type Shop = typeof import('./shop');
-export {};
+import './check';
+
+/** What shop.ts exports. It is built once per SDK version and loaded with a click. */
+interface Shop { newAccount(): { address: string; secret: string }; buy(secret: string, shop: string): Promise<void> }
 
 const HORIZON = 'https://horizon-testnet.stellar.org';
 const EXPLORER = 'https://stellar.expert/explorer/testnet';
